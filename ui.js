@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const dialog=document.querySelector('dialog'),bar=document.querySelector('progress')
-let series,books=[],matches=[],skip=new Set(),cuts={},covers={}
+let series,books=[],groups=[],skip=new Set(),cuts={},covers={}
 const say=s=>$('status').textContent=s
 const pages=b=>b.chapters.flatMap(c=>c.pages)
 function el(parent,type,text){
@@ -9,7 +9,19 @@ function el(parent,type,text){
  parent.append(node)
  return node
 }
-function loadPreview(img){api.thumb(img.dataset.file).then(url=>img.src=url).catch(()=>img.alt='Sin vista previa')}
+const previews = new Map()
+function loadPreview(img) {
+ const file = img.dataset.file
+ img.alt = 'Cargando…'
+ if (!previews.has(file)) {
+  if (previews.size >= 100) previews.delete(previews.keys().next().value)
+  previews.set(file, api.thumb(file))
+ }
+ previews.get(file).then(url => img.src = url).catch(() => {
+  previews.delete(file)
+  img.alt = 'Sin vista previa'
+ })
+}
 const observer=new IntersectionObserver(entries=>{
  for(const e of entries)if(e.isIntersecting){
   observer.unobserve(e.target)
@@ -19,7 +31,7 @@ const observer=new IntersectionObserver(entries=>{
 function thumb(parent,file){
  const img=el(parent,'img')
  img.dataset.file=file
- if(parent.parentElement===list&&books.length<=4)loadPreview(img)
+ if(parent.closest('#review') || (parent.parentElement===$('list')&&books.length<=4))loadPreview(img)
  else observer.observe(img)
 }
 api.progress((a,b)=>{bar.max=b;bar.value=a;say('Procesando páginas · '+a+' / '+b)})
@@ -44,7 +56,7 @@ function draw(){
  for(let i=0;i<all.length;){
   const start=i,end=(!mode&&cuts[i])||Math.min(all.length,i+size)
   const title=mode===1?'Capítulo '+all[i].n:mode===2?series.name:'Tomo '+(+ $('first').value+books.length)
-  const chapters=all.slice(i,end),key=start+'-'+end
+  const chapters=all.slice(i,end),key=chapters.map(c=>c.n).join(',')
   const book={title,chapters,cover:covers[key]}
   books.push(book)
   const files=pages(book).filter(f=>!skip.has(f))
@@ -52,7 +64,7 @@ function draw(){
   if(book.cover||files.length)thumb(card,book.cover||files[0])
   const info=el(card,'div')
   el(info,'h2',title+'.'+$('format').value.toLowerCase())
-  el(info,'p','Cap. '+all[i].n+(end>i+1?' – '+all[end-1].n:'')+'　·　'+(files.length+Number(!!book.cover&&!files.includes(book.cover)))+' páginas')
+  el(info,'p','Cap. '+chapters[0].n+(chapters.length>1?' – '+chapters.at(-1).n:'')+'　·　'+(files.length+Number(!!book.cover&&!files.includes(book.cover)))+' páginas')
   if(!mode){
    const label=el(info,'label','Hasta ')
    const sel=el(label,'select')
@@ -68,18 +80,19 @@ function draw(){
    const file=await api.cover()
    if(file){skip.delete(file);covers[key]=file;draw()}
   }
-  if(book.cover)el(actions,'button','Restablecer').onclick=()=>{delete covers[key];draw()}
+  if(book.cover)el(actions,'button','Usar primera página').onclick=()=>{covers[key]=null;draw()}
   i=end
  }
  $('export').textContent='Exportar '+books.length+' '+$('format').value
  $('export').disabled=false
- $('check').textContent='Separadas: '+skip.size+' · Revisar'
- say('La primera página será la portada salvo que elijas otra.')
+ updateSummary()
+ say('Puedes cambiar la portada de cada tomo.')
 }
 $('start').onclick=$('open').onclick=()=>work(async()=>{
  const s=await api.scan()
  if(!s)return
- series=s;matches=[];skip.clear();cuts={};covers={}
+ previews.clear()
+ series=s;groups=[];skip.clear();cuts={};covers={}
  $('hero').hidden=true;$('detect').disabled=false;$('check').disabled=true
  const intro=$('intro')
  intro.replaceChildren()
@@ -92,34 +105,20 @@ $('start').onclick=$('open').onclick=()=>work(async()=>{
  })
  el(intro,'p',notes.join(' ')).id='warning'
  draw()
- return 'Serie cargada. Revisa los cortes antes de exportar.'
+ say('Buscando créditos y páginas repetidas…')
+ try {
+   groups = await api.analyze(s.chapters)
+   skip = new Set(groups.filter(group => group.separate).flatMap(group => group.items.map(item => item.file)))
+   draw()
+   return $('summary').textContent + ' Se conservan los casos pendientes.'
+ } catch (error) {
+   $('summary').textContent = 'Análisis incompleto. Se conservan todas las páginas.'
+   throw error
+ }
 })
 for(const id of ['mode','size','first','format'])$(id).onchange=()=>{if(id==='size')cuts={};draw()}
-function review(){
- $('review').replaceChildren()
- for(const {file,ref,best} of matches){
-  const card=el($('review'),'article')
-  thumb(card,file);thumb(card,ref)
-  const label=el(card,'label','Capítulo '+series.chapters.find(c=>c.pages.includes(file)).n+' · '+file.split(/[/\\]/).pop()+' · Distancia '+best+' ')
-  const box=el(label,'input');box.type='checkbox';box.checked=skip.has(file)
-  box.onchange=()=>box.checked?skip.add(file):skip.delete(file)
- }
- dialog.showModal()
-}
-$('check').onclick=review
-$('close').onclick=()=>dialog.close()
-dialog.onclose=draw
-$('detect').onclick=()=>work(async()=>{
- if(!$('limit').checkValidity())throw Error('Usa un valor entre 0 y 64.')
- const found=await api.detect(pages(series),+$('limit').value)
- if(!found)return
- matches=found;skip=new Set(found.map(m=>m.file))
- $('check').disabled=!matches.length
- draw()
- if(matches.length)setTimeout(review,0)
- return matches.length+' coincidencias. A la izquierda está la página y a la derecha su referencia.'
-})
 $('export').onclick=()=>work(async()=>{
+ if (groups.some(group => group.pending) && !confirm('Las páginas pendientes se conservarán. ¿Exportar de todas formas?')) return 'Puedes revisar los grupos antes de exportar.'
  const out=await api.build(series.name,books,[...skip],$('format').value.toLowerCase())
  if(out)return 'Exportación lista en '+out
 })
@@ -142,4 +141,3 @@ function sample(){
 }
 sample()
 for(const id of ['size','first'])$(id).oninput=()=>{if(!series)sample()}
-

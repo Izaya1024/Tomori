@@ -46,3 +46,25 @@ dialog{width:730px;border:0;color:inherit;padding:0 22px 20px;max-height:85vh}di
 #review img{width:126px;height:177px}#review label{overflow-wrap:anywhere}input[type=checkbox],progress{accent-color:var(--gold);vertical-align:middle}
 @media(max-height:745px){aside{padding:15px 20px}aside h2,.format{margin-top:15px}.welcome p{margin:8px auto 12px}button.red:enabled{height:42px}#shelf{padding-bottom:8px}body{grid-template-rows:60px minmax(0,1fr) 56px}}
 
+#groups{width:min(1050px,94vw);max-height:94vh}
+#groups .row{position:static}
+#review{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;max-height:48vh;overflow:auto;margin:12px 0}
+#review>div{border-radius:12px;border:2px solid #58557e;overflow:hidden;background:#211f3d}
+#review>div:has(:checked){border-color:var(--gold)}
+#review button{width:100%;height:clamp(140px,22vh,240px);padding:4px;border-radius:0;background:#191833;cursor:zoom-in}
+#review img{width:100%;height:100%;object-fit:contain}
+#review label,.controls{display:flex;justify-content:center;gap:10px;align-items:center;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+#review input{height:18px;width:18px}
+#groups small{text-align:center}
+#viewer{padding:0;background:var(--bg);max-height:95vh}
+#viewer img{display:block;max-width:90vw;max-height:90vh}
+#back{position:absolute;top:12px;right:12px}
+#error{color:#ffc181}
+aside details label{margin-top:10px}
+#groups #keep{background:#275e54;color:#e2fff1}
+#groups #remove{background:#a53345;color:#fff}
+#groups #keep:hover,#groups #remove:hover{filter:brightness(1.2)}
+#review>div:has(:checked){border-color:#ff8896}
+#review>div:has(:checked) label{background:#742b43}
+#review label:has(:checked) input{accent-color:#e56375}
+#groups .controls{flex-wrap:wrap}

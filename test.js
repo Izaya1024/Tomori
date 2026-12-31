@@ -12,6 +12,7 @@ async function test(){
  await page('black').jpeg().toFile(p.join(src,'2.jpg'))
  await page('black').png().toFile(p.join(refs,'credit.png'))
  fs.writeFileSync(p.join(src,'ComicInfo.xml'),'')
+ fs.writeFileSync(p.join(src,'.nomedia'),'')
  const s=scan(root),c=s.chapters[0],progress=()=>{}
  assert.equal(c.n,'182.1')
  assert.equal(c.pages.length,2)
@@ -30,3 +31,19 @@ async function test(){
  }finally{await fs.promises.rm(root,{recursive:true,force:true,maxRetries:3})}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
+
+function testCreditGroups() {
+ const { classify, signature } = require('./credits')
+ const pixels = Buffer.from(Array.from({ length: 768 }, (_, i) => i % 256))
+ const pages = ['1', '2', '3'].map(chapter => ({
+  file: chapter + '/002.jpg', chapter, pixels, index: 1, remaining: 15, ratio: 1.6
+ }))
+ assert.equal(classify(pages)[0].separate, true)
+ assert.equal(classify(pages.slice(0, 2))[0].pending, true)
+ assert.deepEqual(classify(pages.map(page => ({ ...page, index: 0 }))), [])
+ assert.deepEqual(classify(pages.map(page => ({ ...page, pixels: Buffer.alloc(768) }))), [])
+ assert.equal(classify(pages, { [signature(pages[0])]: false })[0].separate, false)
+ assert.equal(classify([pages[0]], { [signature(pages[0])]: true })[0].separate, true)
+ assert.equal(classify(pages.map(page => ({ ...page, ratio: 0.7 })))[0].pending, true)
+}
+testCreditGroups()

@@ -6,11 +6,19 @@
 <label>Primer tomo<input type="number" min="1" max="9999" value="1" id="first"></label>
 <small>También puedes ajustar el último capítulo de cada tomo.</small></div>
 <h2>Créditos</h2>
-<label>Tolerancia<input id="limit" type="number" min="0" max="64" value="8"></label><small>Un valor menor exige más parecido.</small>
-<button id="detect" disabled>Elegir referencias y buscar</button><button id="check" disabled>Revisar coincidencias</button>
-<label class="format">Formato<select id="format"><option>CBZ</option><option>CBR</option></select></label></aside>
+<small id="summary">Análisis automático al abrir una serie.</small>
+<button id="check" disabled>Revisar grupos</button>
+<details><summary>Usar referencias propias</summary>
+<label>Tolerancia<input id="limit" type="number" min="0" max="64" value="8"></label>
+<button id="detect" disabled>Buscar por referencia</button></details><label class="format">Formato<select id="format"><option>CBZ</option><option>CBR</option></select></label></aside>
 <section><div id="hero"><img src="night.svg" alt="Un tren de cercanías cruza la ciudad al anochecer"><div class="welcome"><h1>Arma tu primer tomo</h1><p>Abre la carpeta de un manga de Mihon con sus capítulos. Podrás revisar el orden, elegir portadas y separar los créditos.</p><button class="red" id="start">Elegir carpeta de la serie</button></div><div id="shelf" aria-label="Ejemplo de agrupación"></div></div><div id="intro"></div><div id="list"></div></section></main>
-<footer><div id="status">Todo se procesa en este equipo.</div><progress hidden></progress><button class="red" id="export" disabled>Exportar</button></footer>
-<dialog><div class="row"><strong>Revisar créditos · Marca las páginas que quieres separar</strong><button class="push" id="close">Listo</button></div><div id="review"></div></dialog>
-<script src="ui.js"></script></html>
-
+<footer><div id="status">Las imágenes se procesan en este equipo.</div><progress hidden></progress><button class="red" id="export" disabled>Exportar</button></footer>
+<dialog id="groups">
+<div class="row"><button id="prev" aria-label="Anterior">‹</button><strong id="position"></strong><button id="next" aria-label="Siguiente">›</button><button class="push" id="close">Listo</button></div>
+<h2 id="reason"></h2><p id="hint"></p>
+<div id="review"></div>
+<div class="controls"><button id="keep">← Mantener en el manga</button><button id="remove" class="red">Enviar a papelera →</button><button id="undo">Deshacer</button></div>
+<small>Haz clic en una imagen para ampliarla. Las páginas marcadas se excluyen del tomo y se copian en Papelera créditos al exportar. Los originales quedan intactos. Enter guarda las decisiones y Esc cancela.</small>
+<p id="error"></p></dialog>
+<dialog id="viewer"><img alt="Página ampliada"><button id="back">Volver</button></dialog>
+<script src="ui.js"></script><script src="review.js"></script></html>
