@@ -192,3 +192,26 @@ aside .format{margin-top:18px}
 #recent button{height:35px;font-size:14px}
 #resume{color:var(--gold)}
 @media(max-height:760px){#preferences{padding:13px 20px}#preferences>p{margin:3px 0 9px}#prefBody{padding:10px 16px}#prefBody label{min-height:34px}}
+
+#switcher{margin-left:auto;display:flex;gap:4px}
+#switcher button{app-region:no-drag;padding:0 14px}
+#switcher:not([hidden])+#open{margin-left:0}
+#collection{width:min(850px,94vw)}
+#collection[open]{display:flex;flex-direction:column}
+#collection h2,.batchLine span:first-child{flex:1}
+.batchLine,.seriesRow{display:flex;gap:12px;align-items:center;padding:10px 0}
+.batchLine{justify-content:space-between;overflow-wrap:anywhere}
+.batchLine button,.seriesRow button{flex-shrink:0}
+#seriesRows,#results{overflow:auto;min-height:70px}
+.seriesRow{border-top:1px solid #49456d;padding:12px}
+.seriesRow.active{background:#393660;border-radius:15px}
+.seriesRow img{width:50px;height:70px;object-fit:cover;border-radius:5px}
+.seriesRow div{flex:1;overflow-wrap:anywhere}
+.seriesRow small{display:block;margin:3px 0}
+.seriesRow em,#queueNote,#estimate{color:var(--gold);font-style:normal;font-size:14px}
+#collection input{width:18px;height:18px;cursor:pointer}
+#meter{width:100%}
+#results{max-height:42vh;overflow-wrap:anywhere}
+#results:empty{display:none}
+
+.seriesRow select{width:66px}

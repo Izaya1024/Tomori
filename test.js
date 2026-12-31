@@ -19,6 +19,16 @@ async function test(){
  const imported = await require('./duplicates').importFolder(folder)
  assert.deepEqual(Object.keys(imported),['1','2','3'])
  assert.equal(imported[1].length,2)
+ const {discover}=require('./collection')
+ const parent=p.join(root,'Series')
+ for (const name of ['Uno','Dos']) {
+   const chapter=p.join(parent,name,'Capítulo 1')
+   fs.mkdirSync(chapter,{recursive:true})
+   fs.copyFileSync(cover,p.join(chapter,'1.png'))
+ }
+ const batch=discover([parent,p.join(parent,'Uno'),refs])
+ assert.deepEqual(batch.items.map(item=>item.series.name).sort(),['Dos','Uno'])
+ assert.deepEqual(batch.errors,[])
  const s=scan(root),c=s.chapters[0],progress=()=>{}
  assert.equal(c.n,'182.1')
  assert.equal(c.pages.length,2)
@@ -137,6 +147,9 @@ async function testPreferences() {
   const restored=restore(store.session(),{chapters:[chapter]},src)
   assert.equal(restored.books[0].chapters[0],chapter)
   assert.deepEqual(restored.skip,[webp])
+  const session={name:'Dos series',index:1,items:[state,{...state,name:'Otra',dir:root,checked:false}]}
+  store.write('sesion',session)
+  assert.deepEqual(store.session(),session)
   store.discard()
   assert.equal(store.session(),null)
   const exportBooks = opts => build(root,'Serie',books,[jpg],'cbz',()=>{},opts)

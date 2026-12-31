@@ -14,6 +14,14 @@ Por defecto, cada serie tiene su propia carpeta de salida. Conserva los original
 
 Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad configurable (94 por defecto), sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
 
+## Varias series
+
+Selecciona varias carpetas con Ctrl+clic o arrástralas a Tomori. También puedes abrir una carpeta que contenga directamente las series. Las rutas repetidas se omiten. Ctrl+O añade carpetas y Ctrl+Tab cambia de serie (con Mayús, en sentido inverso).
+
+En «Series» puedes editar cada manga, abrir su carpeta, repetir el análisis o quitarlo de la sesión. Cada serie mantiene sus propios tomos, decisiones, portadas y formato. Ctrl+E exporta la serie activa. Ctrl+Mayús+E abre la selección de series.
+
+Marca las series que quieras y pulsa «Exportar selección». El destino es común y cada serie tiene su propia carpeta. Revisa las advertencias juntas antes de empezar. La cola avanza en orden y puedes detenerla al acabar la serie actual. Los conflictos de archivos se resuelven según las preferencias de cada serie. Al terminar puedes reintentar las pendientes.
+
 ## Preferencias y última sesión
 
 Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza los valores predeterminados. Los cambios del editor se limitan a la serie actual. La ventana y el panel lateral pueden recordar su estado de forma independiente.
@@ -23,7 +31,7 @@ Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza lo
 - Limpieza permite ajustar créditos, duplicados y papelera. Al desactivar la papelera, los descartes quedan fuera de la exportación y sus originales permanecen intactos.
 - Exportación permite elegir formato, calidad JPG, carpetas adicionales y destino. Si ya existe la carpeta, se puede preguntar, crear una copia numerada o reemplazar los archivos de tomo coincidentes con respaldo. Las subcarpetas existentes se conservan y las nuevas se numeran.
 
-Al abrir Tomori puedes retomar la última serie o descartar su sesión. Se guardan rutas, distribución, portadas, decisiones y ajustes de la edición, sin duplicar las imágenes ni guardar el historial de deshacer. Abrir otra serie sustituye la sesión anterior. Mantén las imágenes en sus ubicaciones originales. Si mueves la carpeta completa podrás localizarla al continuar.
+Al abrir Tomori puedes retomar todas las series abiertas o descartar su sesión. Se guardan rutas, distribución, portadas, decisiones y ajustes de la edición, sin duplicar las imágenes ni guardar el historial de deshacer. Al iniciar una sesión nueva se pide confirmación antes de sustituir la anterior. Mantén las imágenes en sus ubicaciones originales. Si mueves la carpeta completa podrás localizarla al continuar.
 
 Los datos se guardan en la carpeta de usuario de Tomori en %APPDATA%. Restablecer preferencias no borra la biblioteca de créditos. Borrar sus decisiones requiere confirmación.
 

@@ -19,7 +19,7 @@ function scan(dir){
   chapters.push({n,pages})
  }
  chapters.sort((a,b)=>sort(a.n,b.n))
- if(!chapters.length)throw Error('Selecciona la carpeta de la serie que contiene las carpetas de capítulos.')
+ if(!chapters.length)throw Object.assign(Error('Selecciona la carpeta de la serie que contiene las carpetas de capítulos.'),{code:'NO_CHAPTERS'})
  return {name:p.basename(dir),chapters,ignored}
 }
 async function fingerprint(file){

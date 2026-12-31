@@ -1,6 +1,5 @@
 let preferences = Preferences.defaults
 let config = preferences
-let loadingSession = false
 const modal = $('preferences')
 const fields = {}
 let directory = ''
@@ -31,6 +30,7 @@ function field(panel,key,label,options) {
   return field
 }
 const general = {
+  autoAnalyze:'Analizar al abrir series', continueErrors:'Continuar con la siguiente serie si falla una exportación',
   windowSize:'Recordar tamaño de la ventana', position:'Recordar posición de la ventana',
   lastFolder:'Recordar la última carpeta de entrada', sidebar:'Recordar el panel lateral',
   openOutput:'Abrir la carpeta al terminar', notify:'Notificar al terminar la exportación',
@@ -134,33 +134,13 @@ function applyDefaults(values) {
   if (!series) sample()
 }
 
-function saveSession() {
-  if (!series || loadingSession || !$('limit').checkValidity() || !$('limit').value) return
-  const state = {
-    name:series.name, dir:series.dir, active,
-    preferences:{...config,mode:mode(),size:+$('size').value,first:+$('first').value,
-      format:$('format').value,dedup:$('dedup').checked,folders:$('folders').checked,tolerance:+$('limit').value},
-    books:books.map(b=>({...b,chapters:b.chapters.map(c=>c.n)})),
-    skip:[...skip],reviews:groups,pending:groups.filter(g=>g.pending).flatMap(g=>g.items.map(i=>i.file))
-  }
-  api.saveSession(state).catch(error=>say('No se pudo guardar la sesión. '+error.message))
-}
-function loadSession(state) {
-  const chapters = new Map(series.chapters.map(c=>[c.n,c]))
-  books = state.books.map(b=>({...b,chapters:b.chapters.map(c=>chapters.get(c.n))}))
-  active = state.active
-  skip = new Set(state.skip)
-  if (state.reviews) groups=state.reviews
-  const pending = new Set(state.pending)
-  for (const group of groups) group.pending = group.items.some(item=>pending.has(item.file))
-}
 $('resume').onclick = () => openSeries(true)
 $('discard').onclick = async () => {
   if (!confirm('¿Descartar la última edición? Los archivos originales se conservan.')) return
   await api.discard()
   $('recent').hidden=true
 }
-for (const key of ['folders','limit']) $(key).onchange=saveSession
+for (const key of ['folders','limit']) $(key).onchange=()=>saveSession()
 $('collapse').addEventListener('click',()=>api.layout(document.querySelector('main').classList.contains('compact')))
 api.initial().then(data=>{
   preferences = data.prefs

@@ -28,6 +28,14 @@ function storage(dir) {
   }
   const settings = () => read('preferencias',prefs.defaults,prefs.validate)
   const session = () => read('sesion',null,data => {
+    if (Array.isArray(data?.items)) {
+      if (!data.items.length) return null
+      for (const item of data.items) {
+        if (!item.dir || !Array.isArray(item.books) || !Array.isArray(item.skip)) return null
+        prefs.validate(item.preferences)
+      }
+      return data
+    }
     if (!data?.dir || !Array.isArray(data.books) || !Array.isArray(data.skip)) return null
     prefs.validate(data.preferences)
     return data

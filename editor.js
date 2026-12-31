@@ -180,7 +180,7 @@ function renderEditor(book) {
       e.preventDefault()
       cover.classList.remove('over')
       const image = e.dataTransfer.files[0]
-      if (image) setCover(api.filePath(image))
+      if (image?.type.startsWith('image/')) { e.stopPropagation(); setCover(api.filePath(image)) }
     }
     const range = el(panel,'div')
     range.className = 'range'

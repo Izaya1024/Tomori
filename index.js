@@ -64,6 +64,15 @@ app.whenReady().then(()=>{
  ipcMain.handle('resume',async()=>{
    const saved = store.session()
    if (!saved) throw Error('No hay sesión guardada.')
+   const items = []
+   for (const entry of saved.items || [saved]) {
+     const item = await recover(entry)
+     if (!item) return
+     items.push(item)
+   }
+   return {items,index:saved.index || 0}
+ })
+ async function recover(saved) {
    let dir = saved.dir
    if (!fs.existsSync(dir)) dir = await pick(false,undefined,'Localiza la carpeta de '+saved.name)
    if (!dir) return
@@ -72,9 +81,9 @@ app.whenReady().then(()=>{
    const state=restore(saved,series,dir)
    if (state.missing.length && dialog.showMessageBoxSync(win,{message:'Faltan elementos: '+state.missing.slice(0,6).join(', ')+'. ¿Continuar sin ellos?',buttons:['Cancelar','Continuar']})!==1) return
    return {series,state}
- })
+ }
  ipcMain.handle('analyze', async (_, chapters, config) => {
-   const pages = await credits.features(chapters, progress)
+   const pages = await credits.features(chapters, (a,b)=>win.webContents.send('analysis',a,b))
    return { credits: config.credits ? credits.classify(pages, config.memory ? readLibrary() : {}) : [], candidates: (await duplicates.duplicates(pages)).filter(items=>config.interiors || items.every(i=>i.cover)) }
  })
  ipcMain.handle('remember', (_, changes) => {
@@ -92,27 +101,46 @@ app.whenReady().then(()=>{
   const result=await dialog.showOpenDialog(win,file?{properties:['openFile'],filters:[{name:'Portada',extensions:['jpg','jpeg','webp','png','avif','gif','tif','tiff']}]}:{properties:['openDirectory'],defaultPath,title})
   return result.filePaths[0]
  }
- ipcMain.handle('scan',async()=>{const last=store.read('rutas',{})
-   const dir=await pick(false,store.settings().lastFolder ? last.source : undefined)
-   if(dir){
-     const series=core.scan(dir)
-     if(store.settings().lastFolder) store.write('rutas',{...last,source:path.dirname(dir)})
-     return {...series,dir}
-   }})
+ ipcMain.handle('scan',async(_,paths)=>{
+   const last = store.read('rutas',{})
+   if (!paths) paths = (await dialog.showOpenDialog(win,{
+     title:'Selecciona series o una carpeta que las contenga',
+     properties:['openDirectory','multiSelections'],
+     defaultPath:store.settings().lastFolder ? last.source : undefined
+   })).filePaths
+   if (!paths.length) return
+   const result = require('./collection').discover(paths)
+   if (result.items.length && store.settings().lastFolder) store.write('rutas',{...last,source:path.dirname(paths[0])})
+   return result
+ })
+ ipcMain.handle('reveal',(_,dir)=>{
+   if (fs.statSync(dir).isDirectory()) return shell.openPath(dir)
+ })
+ ipcMain.handle('minimize',()=>win.minimize())
+ ipcMain.handle('finish',(_,dir,message)=>{
+   const settings = store.settings()
+   if (settings.notify && Notification.isSupported()) new Notification({title:'Tomori',body:message}).show()
+   if (settings.openOutput && dir) return shell.openPath(dir)
+ })
  ipcMain.handle('importFolder', async () => { const dir = await pick(); if (dir) return duplicates.importFolder(dir) })
  ipcMain.handle('cover',()=>pick(true))
  ipcMain.handle('thumb',async(_,file)=>'data:image/jpeg;base64,'+(await sharp(file).resize(260,360,{fit:'inside'}).jpeg().toBuffer()).toString('base64'))
  ipcMain.handle('detect',async(_,files,limit)=>{const dir=await pick();if(dir)return core.detect(files,dir,limit,progress)})
+ ipcMain.handle('chooseRoot',async(_,input)=>{
+  const config=Preferences.validate(input)
+  const last=store.read('rutas',{})
+  const dir=config.destination==='fixed'?config.directory:config.destination==='last'?last.output:null
+  return dir && fs.existsSync(dir)?dir:pick(false,last.output,'Destino de los tomos')
+ })
  ipcMain.handle('build',async(_, series, books, skip, format, options)=>{
   const config=Preferences.validate(options.preferences)
   const last=store.read('rutas',{})
-  let dir=config.destination==='fixed'?config.directory:config.destination==='last'?last.output:null
-  if (!dir || !fs.existsSync(dir)) dir=await pick(false,last.output,'Destino de los tomos')
-  if (!dir) return
+  const dir=options.destination
+  if (!fs.statSync(dir).isDirectory()) throw Error('Destino no disponible.')
   store.write('rutas',{...last,output:dir})
   const target=path.join(dir,series)
   let overwrite=false
-  if(fs.existsSync(target) && config.conflict!=='copy'){
+  if(!options.copy && fs.existsSync(target) && config.conflict!=='copy'){
     const safe=require('./output').canReplace(target,books)
     if(config.conflict==='replace' && safe) overwrite=true
     else {
@@ -126,8 +154,6 @@ app.whenReady().then(()=>{
   busy=true
   try {
     const out=await core.build(dir,series,books,skip,format,progress,{...options,quality:config.quality,bin:config.trash,overwrite})
-    if(config.openOutput)await shell.openPath(out)
-    if(config.notify && Notification.isSupported()) new Notification({title:'Tomori',body:'Exportación finalizada · '+series}).show()
     return out
   } finally { busy=false }
  })
