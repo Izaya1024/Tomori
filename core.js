@@ -56,6 +56,9 @@ async function jpg(file,dest){
  }else await img.flatten({background:'white'}).jpeg({quality:94}).toFile(dest)
 }
 async function build(root,series,books,skip,format,progress){
+ const error=require('./volumes').validate(books)
+ if(error)throw Error(error)
+ if(!['cbz','cbr'].includes(format))throw Error('Formato no válido')
  if(format==='cbr'&&!fs.existsSync(rar))throw Error('Instala WinRAR en Archivos de programa para crear CBR.')
  const out=fs.mkdtempSync(p.join(root,series+' - '))
  let done=0,total=books.flatMap(b=>b.chapters).reduce((s,c)=>s+c.pages.length,0)

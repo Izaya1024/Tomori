@@ -5,7 +5,7 @@ Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos
 ## Uso
 
 1. Abre Tomori.exe desde su carpeta completa. Elige la carpeta de una serie, con una subcarpeta por capítulo.
-2. Revisa los capítulos detectados y los saltos de numeración. Elige cuántos capítulos incluir por tomo y ajusta cada corte con «Hasta». También puedes exportar por capítulo o como serie completa.
+2. Revisa los capítulos detectados y los saltos de numeración. Elige cuántos capítulos incluir por tomo y ajusta los límites con «Desde» y «Hasta». También puedes exportar por capítulo o como serie completa.
 3. Tomori compara miniaturas locales al abrir la serie. Separa plantillas horizontales similares que aparecen cerca de los extremos en al menos tres capítulos. Las coincidencias dudosas se conservan por defecto. Revisa los grupos antes de exportar, ya que una página del manga repetida también puede coincidir. Puedes añadir referencias propias.
 4. Elige una portada para cada tomo después de definir los cortes. Si eliges una página de ese tomo se mueve al inicio de la copia. Una portada externa se agrega como página adicional.
 5. Elige CBZ o CBR y exporta a una carpeta fuera de la serie. El formato CBR requiere Rar.exe en la instalación estándar de WinRAR en Archivos de programa.
@@ -13,6 +13,17 @@ Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos
 Cada exportación crea un directorio nuevo. Conserva los originales, genera carpetas por capítulo y deja copias de las páginas descartadas en Papelera créditos. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
 
 Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad 94, sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
+
+## Editor de tomos
+
+Selecciona un tomo para editarlo. En modo Manual se crea un tomo vacío y todos los capítulos quedan disponibles en Sin asignar. En modo Cantidad, los intervalos se rellenan al abrir la serie. Al recortar un intervalo, los capítulos salen hacia el tomo vecino o quedan sin asignar. Al ampliarlo, se trasladan desde sus tomos de origen.
+
+- Usa Ctrl o Mayús para seleccionar varios capítulos. Arrástralos a un tomo o usa el menú de destino.
+- Haz doble clic en un capítulo o pulsa Enter para abrir el lector. Usa las flechas o la barra inferior para cambiar de página y Esc para salir. Puedes elegir una página como portada o soltar una imagen sobre la portada del editor.
+- El menú de tres puntos permite renombrar, dividir, fusionar, ordenar y eliminar tomos. Al eliminar un tomo sus capítulos quedan sin asignar.
+- Ctrl+Z revierte hasta 60 cambios durante la sesión. Exporta antes de cerrar si quieres conservar el resultado.
+
+No se exportan capítulos sin asignar. Tomori avisa si hay capítulos pendientes y bloquea nombres duplicados o no válidos y tomos vacíos.
 
 ## Revisión de créditos
 

@@ -67,7 +67,7 @@ function decide(items, separate, advance) {
   historyStack.push({ current, draft: new Set(draft), reviewed: new Set(reviewed), touched: new Set(touched) })
   for (const { file } of items) {
     touched.add(file)
-    if (separate && !Object.values(covers).includes(file)) draft.add(file)
+    if (separate && !books.some(book => book.cover === file)) draft.add(file)
     else draft.delete(file)
   }
   if (groups[current].items.every(item => touched.has(item.file))) reviewed.add(current)

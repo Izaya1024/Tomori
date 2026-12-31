@@ -68,3 +68,66 @@ aside details label{margin-top:10px}
 #review>div:has(:checked) label{background:#742b43}
 #review label:has(:checked) input{accent-color:#e56375}
 #groups .controls{flex-wrap:wrap}
+#collapse{app-region:no-drag;background:none;color:#c5c3e9;font-size:20px;padding:0 9px}
+main.compact{grid-template-columns:1fr}
+main.compact aside{display:none}
+section:has(#hero[hidden]){display:flex;flex-direction:column;background:transparent;gap:12px;overflow:hidden;min-width:0}
+#intro:not(:empty){border-radius:18px;padding:16px 24px}
+#intro h1{font-size:clamp(24px,2.6vw,38px)}
+#warning:empty{display:none}
+#workspace{background:var(--panel);display:grid;grid-template-columns:46% 54%;border-radius:18px;min-height:0;flex:1}
+#library,#editor{padding:20px;min-width:0;overflow:auto}
+#library{display:flex;flex-direction:column;border-right:1px solid #49466f}
+.line,.volume,.cover,#rename{display:flex;align-items:center;gap:14px}
+.line h2{font-size:24px;overflow-wrap:anywhere}
+#add{margin-left:auto}
+#workspace button{font-size:14px;height:36px;padding:0 13px}
+#workspace .line button,.cover button{background:none;border:1px solid #8581ae}
+#workspace .line button:hover,.cover button:hover{background:#454373}
+#list{overflow:auto;padding:0 3px 0 0;margin-top:15px}
+.volume{padding:12px;border:2px solid transparent;border-radius:14px;cursor:pointer;margin-bottom:6px}
+.volume:hover,.chosen{background:#373460}
+.volume.chosen,.volume.over,.cover.over{border-color:var(--gold)}
+.volume.over{background:#51466b}
+.volume img,.cover img{width:clamp(62px,6.2vw,108px);aspect-ratio:2/3;object-fit:contain;background:var(--bg);border-radius:4px 8px 8px 4px;box-shadow:-3px 3px 6px #19163288}
+#workspace .volume button{background:transparent;padding:0;height:auto}
+.volume button:first-of-type{display:grid;gap:5px;text-align:left;flex:1;font-weight:500;overflow-wrap:anywhere}
+.volume strong,.cover strong{font-size:18px}
+.volume button:last-child:not(:first-of-type){min-width:28px;color:#e1dbff}
+.cover{border:2px dashed transparent;margin:14px 0;border-radius:12px}
+.cover img{width:clamp(82px,7vw,115px);cursor:zoom-in}
+.cover button{margin:8px 4px 0 0}
+.range,#commands{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.range label{font-weight:750;min-width:0}
+.range select,#transfer{display:block;width:100%;margin-top:6px}
+#editor h3{font-size:17px;margin:18px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+#workspace .chips button{border-radius:9px;padding:0 11px;cursor:grab}
+.chips button:before{content:'⠿';margin-right:5px;opacity:.65}
+.chips button[aria-pressed=true]{background:var(--gold);color:#201e39}
+#editor>small{margin:14px 0}
+#transfer{margin-top:12px}
+#actions{width:560px}
+#title,#slider{flex:1}
+#nameError{color:var(--gold);margin:12px 0}
+#commands button{height:auto;padding:10px}
+#reader{width:min(1120px,96vw);max-height:96vh;padding:0 14px}
+#paper{display:flex;align-items:center;gap:12px;height:calc(94vh - 155px)}
+#page{object-fit:contain;height:100%;flex:1;min-width:0}
+#paper button{font-size:26px}
+#reader .row{padding:12px 4px}
+@media(max-width:1150px){
+#library,#editor{padding:12px}
+.line,.volume{gap:7px}
+.line h2{font-size:20px}
+#workspace button{padding:0 9px;font-size:13px}
+.volume{padding:8px}
+.volume img{width:46px}
+.volume strong,.cover strong{font-size:16px}
+#intro:not(:empty){padding:10px 18px}
+#workspace{grid-template-columns:45% 55%}
+}
+#paper{justify-content:space-between}
+#mode{padding:0 6px}
+#library .line{flex-wrap:wrap}
+@media(min-width:1151px){.volume img{width:min(6vw,8.6vh)}.volume{padding:10px}}
