@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.cbz
+*.cbr
+*.jpg
+*.webp
+*.rar

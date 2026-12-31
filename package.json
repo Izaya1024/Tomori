@@ -1,0 +1,22 @@
+{
+  "name": "tomori",
+  "version": "0.1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.js",
+    "start": "electron .",
+    "package": "electron-packager . Tomori --out=dist --ignore=test.js --overwrite --asar.unpackDir=node_modules/@img"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.3"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6",
+    "yazl": "^3.3.1"
+  }
+}
