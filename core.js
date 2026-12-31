@@ -70,12 +70,12 @@ async function build(root,series,books,skip,format,progress){
    await jpg(src,dest)
    files.push(dest)
   }
-  if(book.cover)await add(book.cover,'000000.jpg')
+  if(book.cover)await add(book.cover,p.join('Capítulo '+book.chapters[0].n,'0000.jpg'))
   for(const c of book.chapters){
    let i=0
    const folder='Capítulo '+c.n
    for(const src of c.pages){
-    if(src===book.cover){i++}
+    if(src===book.cover){progress(++done,total);continue}
     else if(skip.includes(src)){
      const dest=p.join(out,'Papelera créditos',folder,p.basename(src))
      fs.mkdirSync(p.dirname(dest),{recursive:true})
@@ -83,29 +83,34 @@ async function build(root,series,books,skip,format,progress){
     }else await add(src,p.join(folder,String(++i).padStart(4,'0')+'.jpg'))
     progress(++done,total)
    }
-   if(!i)throw Error(folder+' quedaría vacío. Revisa los créditos.')
+   if(!i&&c.pages.includes(book.cover)&&c!==book.chapters[0])await add(book.cover,p.join(folder,'0001.jpg'))
+   else if(!i&&!(book.cover&&c===book.chapters[0]))throw Error(folder+' quedaría vacío. Revisa los créditos.')
   }
   const target=dir+'.'+format
-  if(format==='cbz'){
-   const z=new yazl.ZipFile()
-   const writing=pipeline(z.outputStream,fs.createWriteStream(target))
-   z.on('error',e=>z.outputStream.destroy(e))
-   files.forEach((file,i)=>z.addFile(file,String(i).padStart(6,'0')+'.jpg',{compress:false}))
-   z.end()
-   await writing
-  }else{
-   const tmp=fs.mkdtempSync(p.join(out,'rar-'))
-   files.forEach((file,i)=>fs.copyFileSync(file,p.join(tmp,String(i).padStart(6,'0')+'.jpg')))
-   await run(rar,['a','-cfg-','-m0','-ep','-idq','book.rar','*.jpg'],{cwd:tmp,windowsHide:true})
-   await run(rar,['t','-idq','book.rar'],{cwd:tmp,windowsHide:true})
-   fs.renameSync(p.join(tmp,'book.rar'),target)
-   fs.rmSync(tmp,{recursive:true})
-  }
+  await archive(dir,target,files,format)
  }
  return out
  }catch(e){throw Error(e.message+' · Salida parcial: '+out)}
 }
-module.exports={scan,detect,build}
+async function archive(dir,target,files,format){
+  if(format==='cbz'){
+   const z=new yazl.ZipFile()
+   const writing=pipeline(z.outputStream,fs.createWriteStream(target))
+   z.on('error',e=>z.outputStream.destroy(e))
+   files.forEach(file=>z.addFile(file,p.relative(dir,file).split(p.sep).join('/'),{compress:false}))
+   z.end()
+   await writing
+  }else{
 
-
-
+   const list=p.resolve(dir,'orden.txt')
+   const output=p.resolve(target+'.rar')
+   fs.writeFileSync(list,files.map(f=>p.relative(dir,f)).join('\r\n'),'utf8')
+   try{
+    const opts={cwd:dir,windowsHide:true}
+    await run(rar,['a','-cfg-','-scfl','-ds','-m0','-idq',output,'@orden.txt'],opts)
+    await run(rar,['t','-idq',output],opts)
+    fs.renameSync(output,target)
+   }finally{fs.unlinkSync(list)}
+  }
+}
+module.exports={scan,detect,build,archive}

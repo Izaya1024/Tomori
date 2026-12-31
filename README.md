@@ -10,7 +10,7 @@ Aplicación local para Windows x64 que transforma carpetas de capítulos de Miho
 4. Elige una portada para cada tomo después de definir los cortes. Si eliges una página de ese tomo se mueve al inicio de la copia. Una portada externa se agrega como página adicional.
 5. Elige CBZ o CBR y exporta a una carpeta fuera de la serie. El formato CBR requiere Rar.exe en la instalación estándar de WinRAR en Archivos de programa.
 
-Cada exportación crea un directorio nuevo. Conserva los originales, genera carpetas por capítulo y deja copias de las páginas descartadas en Papelera créditos. Reserva espacio para las imágenes y los archivos comprimidos. Las páginas del archivo se numeran desde 000000.jpg sin subcarpetas.
+Cada exportación crea un directorio nuevo. Conserva los originales, genera carpetas por capítulo y deja copias de las páginas descartadas en Papelera créditos. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
 
 Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad 94, sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
 

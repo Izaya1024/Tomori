@@ -21,14 +21,12 @@ async function test(){
  const dest=await build(root,'Test',[{title:'Tomo 1',chapters:[c],cover}],[c.pages[0]],format,progress)
  const archive=fs.readFileSync(p.join(dest,'Tomo 1.'+format))
  assert(fs.existsSync(p.join(dest,'Papelera créditos','Capítulo 182.1','2.jpg')))
- const first=fs.readFileSync(p.join(dest,'Tomo 1','000000.jpg'))
+ const first=fs.readFileSync(p.join(dest,'Tomo 1','Capítulo 182.1','0000.jpg'))
  assert.equal((await sharp(first).metadata()).format,'jpeg')
- if(format==='cbz')assert(archive.indexOf(first)>0&&archive.indexOf(first)<archive.indexOf('000001.jpg'))
+ if(format==='cbz')assert(archive.indexOf(first)>0&&archive.indexOf(first)<archive.indexOf('Capítulo 182.1/0001.jpg'))
  else assert.equal(archive.subarray(0,4).toString(),'Rar!')
  console.log(format,'OK')
  }
  }finally{await fs.promises.rm(root,{recursive:true,force:true,maxRetries:3})}
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
-
-
