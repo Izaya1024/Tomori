@@ -9,16 +9,18 @@ function el(parent,type,text){
  parent.append(node)
  return node
 }
+function loadPreview(img){api.thumb(img.dataset.file).then(url=>img.src=url).catch(()=>img.alt='Sin vista previa')}
 const observer=new IntersectionObserver(entries=>{
  for(const e of entries)if(e.isIntersecting){
   observer.unobserve(e.target)
-  api.thumb(e.target.dataset.file).then(url=>e.target.src=url).catch(()=>e.target.alt='Sin vista previa')
+  loadPreview(e.target)
  }
 })
 function thumb(parent,file){
  const img=el(parent,'img')
  img.dataset.file=file
- observer.observe(img)
+ if(parent.parentElement===list&&books.length<=4)loadPreview(img)
+ else observer.observe(img)
 }
 api.progress((a,b)=>{bar.max=b;bar.value=a;say('Procesando páginas · '+a+' / '+b)})
 async function work(fn){
@@ -32,7 +34,7 @@ async function work(fn){
 function draw(){
  const mode=$('mode').selectedIndex
  $('settings').hidden=mode!==0
- if(!series)return
+ if(!series)return sample()
  const all=series.chapters
  const size=mode===1?1:mode===2?all.length:Number($('size').value)
  $('export').disabled=true
@@ -121,4 +123,23 @@ $('export').onclick=()=>work(async()=>{
  const out=await api.build(series.name,books,[...skip],$('format').value.toLowerCase())
  if(out)return 'Exportación lista en '+out
 })
+
+
+function sample(){
+ const shelf=$('shelf')
+ shelf.replaceChildren()
+ const mode=$('mode').selectedIndex
+ const count=Math.max(1,Math.min(9999,Math.floor(+$('size').value)))
+ const first=Math.max(1,Math.min(9999,Math.floor(+$('first').value)))
+ for(let i=0;i<(mode===2?1:3);i++){
+  const item=el(shelf,'figure')
+  const book=el(item,'div', ['Tomo','Capítulo','Serie'][mode])
+  book.className='book'
+  el(book,'strong',mode===2?'1':mode===1?i+1:first+i)
+  el(book,'small','Tu portada')
+  el(item,'figcaption',mode===2?'Serie completa':mode===1?'Capítulo '+(i+1):count===1?'Capítulo '+(i+1):'Capítulos '+(i*count+1)+' a '+((i+1)*count))
+ }
+}
+sample()
+for(const id of ['size','first'])$(id).oninput=()=>{if(!series)sample()}
 

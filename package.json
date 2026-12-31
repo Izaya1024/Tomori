@@ -1,12 +1,12 @@
 {
   "name": "tomori",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "test": "node test.js",
     "start": "electron .",
-    "package": "electron-packager . Tomori --out=dist --ignore=test.js --overwrite --asar.unpackDir=node_modules/@img"
+    "package": "electron-packager . Tomori --out=dist --ignore=test.js --overwrite --asar.unpackDir=node_modules/@img --icon=lantern.ico"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +16,7 @@
     "electron": "^45.8.3"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
     "sharp": "^0.35.6",
     "yazl": "^3.3.1"
   }

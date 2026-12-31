@@ -1,7 +1,7 @@
 const {app,BrowserWindow,dialog,ipcMain,shell}=require('electron')
 const path=require('node:path'),core=require('./core'),sharp=require('sharp')
 app.whenReady().then(()=>{
- const win=new BrowserWindow({show:!process.argv.includes('--smoke-test'),titleBarStyle:'hidden',titleBarOverlay:{color:'#191d35',symbolColor:'#fff0d7',height:47},autoHideMenuBar:true,width:1200,height:840,minWidth:930,minHeight:680,backgroundColor:'#f7f3e9',webPreferences:{preload:path.join(__dirname,'bridge.js')}})
+ const win=new BrowserWindow({icon:path.join(__dirname,'lantern.png'),show:!process.argv.includes('--smoke-test'),titleBarStyle:'hidden',titleBarOverlay:{color:'#1f1e39',symbolColor:'#fff0d7',height:59},autoHideMenuBar:true,width:1300,height:840,minWidth:930,minHeight:680,backgroundColor:'#1f1e39',webPreferences:{preload:path.join(__dirname,'bridge.js')}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',e=>e.preventDefault())
  const progress=(a,b)=>win.webContents.send('progress',a,b)
@@ -28,3 +28,4 @@ app.whenReady().then(()=>{
  win.loadFile('index.html')
 })
 app.on('window-all-closed',()=>app.quit())
+
