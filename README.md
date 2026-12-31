@@ -10,9 +10,22 @@ Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos
 4. Elige una portada para cada tomo después de definir los cortes. Si eliges una página de ese tomo se mueve al inicio de la copia. Una portada externa se agrega como página adicional.
 5. Elige CBZ o CBR y exporta a una carpeta fuera de la serie. El formato CBR requiere Rar.exe en la instalación estándar de WinRAR en Archivos de programa.
 
-Cada exportación crea un directorio nuevo. Conserva los originales, agrupa las imágenes por capítulo dentro del archivo y deja las páginas descartadas en Papelera. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
+Por defecto, cada serie tiene su propia carpeta de salida. Conserva los originales, agrupa las imágenes por capítulo dentro del archivo y deja las páginas descartadas en Papelera. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
 
-Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad 94, sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
+Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad configurable (94 por defecto), sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
+
+## Preferencias y última sesión
+
+Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza los valores predeterminados. Los cambios del editor se limitan a la serie actual. La ventana y el panel lateral pueden recordar su estado de forma independiente.
+
+- General controla la ventana, los avisos y la apertura de la carpeta de salida.
+- Tomos incluye nombres predefinidos y plantillas. Por ejemplo, `{manga} - Tomo {numero:02} [{inicio}-{fin}]` genera «Serie - Tomo 01 [1-10]». Los nombres editados a mano tienen prioridad.
+- Limpieza permite ajustar créditos, duplicados y papelera. Al desactivar la papelera, los descartes quedan fuera de la exportación y sus originales permanecen intactos.
+- Exportación permite elegir formato, calidad JPG, carpetas adicionales y destino. Si ya existe la carpeta, se puede preguntar, crear una copia numerada o reemplazar los archivos de tomo coincidentes con respaldo. Las subcarpetas existentes se conservan y las nuevas se numeran.
+
+Al abrir Tomori puedes retomar la última serie o descartar su sesión. Se guardan rutas, distribución, portadas, decisiones y ajustes de la edición, sin duplicar las imágenes ni guardar el historial de deshacer. Abrir otra serie sustituye la sesión anterior. Mantén las imágenes en sus ubicaciones originales. Si mueves la carpeta completa podrás localizarla al continuar.
+
+Los datos se guardan en la carpeta de usuario de Tomori en %APPDATA%. Restablecer preferencias no borra la biblioteca de créditos. Borrar sus decisiones requiere confirmación.
 
 ## Portadas y páginas repetidas
 
@@ -31,7 +44,7 @@ Selecciona un tomo para editarlo. En modo Manual se crea un tomo vacío y todos 
 - Usa Ctrl o Mayús para seleccionar varios capítulos. Arrástralos a un tomo o usa el menú de destino.
 - Haz doble clic en un capítulo o pulsa Enter para abrir el lector. Usa las flechas o la barra inferior para cambiar de página y Esc para salir. Puedes elegir una página como portada o soltar una imagen sobre la portada del editor.
 - El menú de tres puntos permite renombrar, dividir, fusionar, ordenar y eliminar tomos. Al eliminar un tomo sus capítulos quedan sin asignar.
-- Ctrl+Z revierte hasta 60 cambios durante la sesión. Exporta antes de cerrar si quieres conservar el resultado.
+- Ctrl+Z revierte hasta 60 cambios durante la sesión. El historial de deshacer se reinicia al cerrar.
 
 No se exportan capítulos sin asignar. Tomori avisa si hay capítulos pendientes y bloquea nombres duplicados o no válidos y tomos vacíos.
 
@@ -53,3 +66,4 @@ npm run package
 ```
 
 Para incluir la prueba con WinRAR ejecuta `node test.js --rar`. El ejecutable y sus dependencias quedan en `dist/Tomori-win32-x64`. Para distribuir la aplicación se necesita la carpeta completa. Las pruebas generan imágenes sintéticas.
+

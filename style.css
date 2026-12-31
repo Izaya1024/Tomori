@@ -159,3 +159,36 @@ section:has(#hero[hidden]){display:flex;flex-direction:column;background:transpa
 aside h2{margin-top:16px}
 aside .format{margin-top:18px}
 @media(max-height:820px){aside{padding:12px 18px}aside label,aside .toggle{margin-bottom:5px}aside h2{margin:8px 0 4px}aside button{margin-top:5px}aside .format{margin-top:10px}}
+#gear{app-region:no-drag;background:transparent;font:26px "Segoe UI Symbol";color:var(--ink);padding:0 6px}
+#gear:hover{color:var(--gold)}
+#preferences{width:min(880px,94vw);padding:25px 30px 15px;max-height:93vh}
+#preferences h1{font-size:31px}
+#closePref{font-size:30px;padding:0 8px;background:transparent}
+#preferences>p{margin:5px 0 18px}
+.prefGrid{display:grid;grid-template-columns:24% 76%;border-block:1px solid #514e75;height:clamp(320px,52vh,500px)}
+#prefNav{padding:16px 14px 10px 0;border-right:1px solid #514e75}
+#prefNav button{display:block;background:none;width:100%;text-align:left;padding:0 14px;margin:5px 0}
+#prefNav button.current,#prefNav button:hover{color:var(--gold);background:var(--field);border-radius:12px}
+#prefBody{overflow:auto;padding:18px 15px 20px 26px}
+#prefBody h2{font-size:23px;margin-bottom:12px}
+#prefBody label{display:flex;gap:12px;align-items:center;min-height:42px;margin:6px 0}
+#prefBody label span{margin-right:auto;font-weight:700}
+#prefBody input[type=checkbox]{appearance:none;background:#545179;border-radius:20px;width:40px;height:23px;cursor:pointer;padding:3px;flex-shrink:0}
+#prefBody input[type=checkbox]:checked{background:#e99649}
+#prefBody input[type=checkbox]:before{content:'';display:block;border-radius:50%;background:var(--ink);width:17px;height:17px}
+#prefBody input[type=checkbox]:checked:before{margin-left:17px}
+#prefBody input[type=range]{accent-color:var(--gold);width:48%;padding:0}
+#prefBody output{background:var(--field);padding:6px 10px;border-radius:9px;min-width:46px;text-align:center}
+#prefBody select,#prefBody input[type=text]{max-width:66%;height:38px}
+#prefBody input[type=text]{width:65%}
+#prefBody input[type=number]{width:92px;height:35px}
+#prefBody small{margin:7px 0 12px}
+#prefBody button{height:auto;max-width:100%;overflow-wrap:anywhere;padding:9px 18px}
+#prefBody p,#prefError{overflow-wrap:anywhere;color:#ffd095}
+#preferences .controls{padding:4px 0;cursor:auto}
+#preferences #defaults{color:var(--gold);background:transparent;padding:0}
+#recent{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;margin-top:15px}
+#recent strong{max-width:220px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#recent button{height:35px;font-size:14px}
+#resume{color:var(--gold)}
+@media(max-height:760px){#preferences{padding:13px 20px}#preferences>p{margin:3px 0 9px}#prefBody{padding:10px 16px}#prefBody label{min-height:34px}}

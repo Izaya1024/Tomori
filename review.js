@@ -92,7 +92,7 @@ async function saveReview() {
   }
   dialog.inert = true
   try {
-    if (Object.keys(changes).length) await api.remember(changes)
+    if (config.memory && Object.keys(changes).length) await api.remember(changes)
     groups = groups.flatMap(group => {
       if (!group.pending) return [group]
       const pending = group.items.filter(item => !touched.has(item.file))

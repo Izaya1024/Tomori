@@ -48,12 +48,12 @@ async function detect(files,dir,limit,progress){
  }
  return matches
 }
-async function jpg(file,dest){
+async function jpg(file,dest,quality=94){
  const img=sharp(file)
  if((await img.metadata()).format==='jpeg'){
   await img.resize(1,1).toBuffer()
   fs.copyFileSync(file,dest)
- }else await img.flatten({background:'white'}).jpeg({quality:94}).toFile(dest)
+ }else await img.flatten({background:'white'}).jpeg({quality}).toFile(dest)
 }
 async function build(root,series,books,skip,format,progress,options={}){
  const trash = new Map(options.trash || [])
@@ -62,7 +62,11 @@ async function build(root,series,books,skip,format,progress,options={}){
  if(error)throw Error(error)
  if(!['cbz','cbr'].includes(format))throw Error('Formato no válido')
  if(format==='cbr'&&!fs.existsSync(rar))throw Error('Instala WinRAR en Archivos de programa para crear CBR.')
- const out=fs.mkdtempSync(p.join(root,series+' - '))
+ if(!series || p.basename(series)!==series || ['.','..'].includes(series))throw Error('Nombre de serie no válido.')
+ const output=require('./output')
+ const targetDir=p.join(root,series)
+ if(options.overwrite && !output.canReplace(targetDir,books))throw Error('No se puede reemplazar una carpeta de origen.')
+ const out=output.uniqueDirectory(root,series)
  let done=0,total=books.flatMap(b=>b.chapters).reduce((s,c)=>s+c.pages.length,0)
  try{
  for(const book of books){
@@ -72,7 +76,7 @@ async function build(root,series,books,skip,format,progress,options={}){
   async function add(src,name){
    const dest=p.join(dir,name)
    fs.mkdirSync(p.dirname(dest),{recursive:true})
-   await jpg(src,dest)
+   await jpg(src,dest,options.quality)
    files.push(dest)
   }
   if(book.cover)await add(book.cover,p.join('Capítulo '+book.chapters[0].n,'0000.jpg'))
@@ -82,6 +86,7 @@ async function build(root,series,books,skip,format,progress,options={}){
    for(const src of c.pages){
     if(src===book.cover){progress(++done,total);continue}
     else if(skip.includes(src) || trash.has(src)){
+     if (options.bin === false) { progress(++done,total); continue }
      const category = categories.has(trash.get(src)) ? trash.get(src) : 'Créditos'
      const dest=p.join(out,'Papelera',category,folder,p.basename(src))
      fs.mkdirSync(p.dirname(dest),{recursive:true})
@@ -100,7 +105,7 @@ async function build(root,series,books,skip,format,progress,options={}){
    fs.rmdirSync(dir)
   }
  }
- return out
+ return options.overwrite ? output.publish(out,targetDir,format) : out
  }catch(e){throw Error(e.message+' · Salida parcial: '+out)}
 }
 async function archive(dir,target,files,format){

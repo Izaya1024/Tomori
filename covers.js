@@ -51,7 +51,7 @@ function checkbox(parent, text, checked, handler) {
 }
 
 function numberOf(book) {
-  return Number(book.title.match(/^(?:(?:tomo|vol(?:umen)?\.?)\s*)?0*(\d+)(?:\s|$)/i)?.[1])
+  return book.number ?? Number(book.title.match(/^(?:(?:tomo|vol(?:umen)?\.?)\s*)?0*(\d+)(?:\s|$)/i)?.[1])
 }
 
 $('import').onclick = async () => {

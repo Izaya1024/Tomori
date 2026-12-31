@@ -21,6 +21,10 @@ function settings() {
 }
 function regroup() {
   books = Volumes.create(series.chapters,mode(),Number($('size').value),Number($('first').value),series.name)
+  books.forEach((book,index)=>{
+    book.replace = config.replace
+    if ([0,3].includes(mode())) book.number=Number($('first').value)+index
+  })
   active = 0
   selected.clear()
 }
@@ -80,8 +84,8 @@ document.addEventListener('keydown', event => {
 
 function addBook(chapters = [], index = books.length) {
   let n = Number($('first').value)
-  while (books.some(b => b.title.toLowerCase() === 'tomo ' + n)) n++
-  const book = {title:'Tomo ' + n, chapters:[]}
+  while (books.some(b => b.number===n || b.title.toLowerCase() === Preferences.title(config.pattern,series.name,n,chapters).toLowerCase())) n++
+  const book = {number:n, title:'Tomo ' + n, chapters:[], replace:config.replace}
   books.splice(index,0,book)
   Volumes.move(series.chapters,books,chapters,book)
   active = index
@@ -102,6 +106,9 @@ function moveTo(index) {
 }
 
 function draw() {
+  for (const book of books) {
+    if (book.number && !book.renamed) book.title = Preferences.title(config.pattern,series.name,book.number,book.chapters)
+  }
   refreshPlan()
   const available = free()
   $('workspace').hidden = $('rollback').hidden = false
@@ -144,6 +151,7 @@ function draw() {
   $('export').disabled = Boolean(error)
   $('export').textContent = 'Exportar '+books.length+' '+$('format').value
   say(error || summaryText())
+  saveSession()
 }
 
 function renderEditor(book) {
@@ -244,7 +252,7 @@ function actions() {
     const error = Volumes.validate(books.map(b => ({ ...b, title:b === book ? title : b.title })), true)
     if (error) return $('nameError').textContent = error
     modal.close()
-    edit(() => book.title = title)
+    edit(() => { book.title = title; book.renamed = true })
   }
   const commands = $('commands')
   commands.replaceChildren()
