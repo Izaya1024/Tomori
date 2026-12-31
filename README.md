@@ -10,9 +10,19 @@ Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos
 4. Elige una portada para cada tomo después de definir los cortes. Si eliges una página de ese tomo se mueve al inicio de la copia. Una portada externa se agrega como página adicional.
 5. Elige CBZ o CBR y exporta a una carpeta fuera de la serie. El formato CBR requiere Rar.exe en la instalación estándar de WinRAR en Archivos de programa.
 
-Cada exportación crea un directorio nuevo. Conserva los originales, genera carpetas por capítulo y deja copias de las páginas descartadas en Papelera créditos. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
+Cada exportación crea un directorio nuevo. Conserva los originales, agrupa las imágenes por capítulo dentro del archivo y deja las páginas descartadas en Papelera. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
 
 Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad 94, sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
+
+## Portadas y páginas repetidas
+
+En «Gestionar portadas» se pueden importar imágenes por número de tomo desde una carpeta. Se admiten nombres como 01.jpg, Tomo 2.png y Vol. 03.webp. Si hay varias candidatas, elige una antes de aplicar. La portada personalizada va siempre al inicio del archivo.
+
+- «Portadas repetidas» compara las primeras páginas verticales a color dentro de cada tomo. Por defecto se conserva una copia por conjunto de archivos idénticos. Una portada importada sustituye a todas las copias repetidas salvo que desactives esa opción en «Por tomo». Las variantes visualmente parecidas requieren revisión.
+- «Otras páginas» conserva las coincidencias por defecto. Amplía una miniatura y marca solo las imágenes que deban quedar fuera del tomo.
+- «Aplicar cambios» actualiza la selección antes de exportar. Ctrl+Z permite deshacerla. Al mover capítulos se recalculan las coincidencias en cada tomo.
+
+Por defecto se generan archivos CBZ o CBR y, si hubo descartes, una papelera organizada por categoría. Activa «Guardar también carpetas JPG» para conservar las imágenes convertidas fuera de los archivos. La conversión a JPEG se realiza con Sharp. Los JPEG existentes se copian sin recompresión.
 
 ## Editor de tomos
 
@@ -29,7 +39,7 @@ No se exportan capítulos sin asignar. Tomori avisa si hay capítulos pendientes
 
 Las flechas izquierda y derecha conservan o separan el grupo. Haz clic en una miniatura para ampliarla o marca páginas individuales. Ctrl+Z deshace la última decisión. Enter o Listo confirma y Esc cancela. Las decisiones explícitas del análisis automático se guardan como huellas de miniaturas en credits-v1.json dentro de la carpeta de datos local de Tomori. Se aplican a imágenes con la misma huella al abrir otra serie. Las referencias manuales se usan solo en la sesión.
 
-El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las páginas separadas se copian en Papelera créditos durante la exportación. No se modifica la descarga original.
+El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las páginas separadas se copian en Papelera/Créditos durante la exportación. No se modifica la descarga original.
 
 ## Desarrollo
 

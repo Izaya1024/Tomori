@@ -13,19 +13,36 @@ async function test(){
  await page('black').png().toFile(p.join(refs,'credit.png'))
  fs.writeFileSync(p.join(src,'ComicInfo.xml'),'')
  fs.writeFileSync(p.join(src,'.nomedia'),'')
+ const folder = p.join(root,'Portadas')
+ fs.mkdirSync(folder)
+ for (const name of ['01.jpg','Tomo 1.png','Vol. 02.webp','Volumen 03.jpg','ignorar.xml']) fs.writeFileSync(p.join(folder,name),'')
+ const imported = await require('./duplicates').importFolder(folder)
+ assert.deepEqual(Object.keys(imported),['1','2','3'])
+ assert.equal(imported[1].length,2)
  const s=scan(root),c=s.chapters[0],progress=()=>{}
  assert.equal(c.n,'182.1')
  assert.equal(c.pages.length,2)
  const matches=await detect(c.pages,refs,8,progress)
  assert.deepEqual(matches.map(m=>m.file),[p.join(src,'2.jpg')])
  for(const format of process.argv.includes('--rar')?['cbz','cbr']:['cbz']){
- const dest=await build(root,'Test',[{title:'Tomo 1',chapters:[c],cover}],[c.pages[0]],format,progress)
+ const dest=await build(root,'Test',[{title:'Tomo 1',chapters:[c],cover}],[c.pages[0]],format,progress,{keepFolders:true})
  const archive=fs.readFileSync(p.join(dest,'Tomo 1.'+format))
- assert(fs.existsSync(p.join(dest,'Papelera créditos','Capítulo 182.1','2.jpg')))
+ assert(fs.existsSync(p.join(dest,'Papelera','Créditos','Capítulo 182.1','2.jpg')))
  const first=fs.readFileSync(p.join(dest,'Tomo 1','Capítulo 182.1','0000.jpg'))
  assert.equal((await sharp(first).metadata()).format,'jpeg')
  if(format==='cbz')assert(archive.indexOf(first)>0&&archive.indexOf(first)<archive.indexOf('Capítulo 182.1/0001.jpg'))
  else assert.equal(archive.subarray(0,4).toString(),'Rar!')
+ const pagePath = p.join(dest,'Tomo 1','Capítulo 182.1','0001.jpg')
+ const decoded = await sharp(pagePath).raw().toBuffer({resolveWithObject:true})
+ assert.equal((await sharp(pagePath).metadata()).format,'jpeg')
+ assert.equal(decoded.info.width,100)
+ assert.equal(decoded.info.height,120)
+ const original = fs.readFileSync(c.pages[0])
+ const copy = await build(root,'Copia',[{title:'Tomo 1',chapters:[c]}],[],format,progress,{keepFolders:true,trash:[[c.pages[1],'Páginas duplicadas']]})
+ assert.deepEqual(fs.readFileSync(p.join(copy,'Tomo 1','Capítulo 182.1','0001.jpg')),original)
+ assert(fs.existsSync(p.join(copy,'Papelera','Páginas duplicadas','Capítulo 182.1','10.webp')))
+ const only = await build(root,'Solo',[{title:'Tomo 1',chapters:[c]}],[],format,progress)
+ assert.deepEqual(fs.readdirSync(only),['Tomo 1.' + format])
  console.log(format,'OK')
  }
  }finally{await fs.promises.rm(root,{recursive:true,force:true,maxRetries:3})}
@@ -69,3 +86,24 @@ function testVolumeEditor() {
  assert(volumes.validate([...books,{title:'Extra',chapters:[all[0]]}]))
 }
 testVolumeEditor()
+
+function testDuplicates() {
+ const buildPlan = require('./cover-plan')
+ const items = ['a','b','c','d'].map(file => ({file,hash:'igual',cover:true,width:20,height:30}))
+ const books = [['a','b'],['c','d']].map(pages => ({chapters:[{pages}]}))
+ const rejected = (candidates=items, enabled=true) => [...buildPlan(books,[candidates],new Set(),enabled).trash.keys()]
+ assert.deepEqual(rejected(),['b','d'])
+ assert.deepEqual(rejected(items,false),[])
+ books[0].cover='otra.jpg'
+ assert.deepEqual(rejected(),['a','b','d'])
+ books[0].replace=false
+ assert.deepEqual(rejected(),['b','d'])
+ assert.deepEqual(rejected(items.map(item => ({...item,cover:false}))),[])
+ assert.deepEqual(rejected(items.map(item => ({...item,hash:item.file}))),[])
+ books[1].cover='d'
+ assert.deepEqual(rejected(),['b','c'])
+ books[0].decisions={b:false}
+ assert.deepEqual(rejected(),['c'])
+}
+testDuplicates()
+

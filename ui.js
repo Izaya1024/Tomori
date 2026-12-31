@@ -31,7 +31,7 @@ const observer=new IntersectionObserver(entries=>{
 function thumb(parent,file){
  const img=el(parent,'img')
  img.dataset.file=file
- if(parent.closest('#review,#editor') || (parent.closest('#list')&&books.length<=4))loadPreview(img)
+ if(parent.closest('#review,#editor,#coverManager') || (parent.closest('#list')&&books.length<=4))loadPreview(img)
  else observer.observe(img)
 }
 api.progress((a,b)=>{bar.max=b;bar.value=a;say('Procesando páginas · '+a+' / '+b)})
@@ -48,7 +48,7 @@ $('start').onclick=$('open').onclick=()=>work(async()=>{
  if(!s)return
  if (series && historyEdits.length && !confirm('Al abrir otra serie perderás la edición actual. ¿Continuar?')) return summaryText()
  previews.clear()
- series=s;groups=[];skip.clear();historyEdits.length=0; regroup()
+ candidates=[];series=s;groups=[];skip.clear();historyEdits.length=0; regroup()
  $('hero').hidden=true;$('detect').disabled=false;$('check').disabled=true
  const intro=$('intro')
  intro.replaceChildren()
@@ -63,7 +63,9 @@ $('start').onclick=$('open').onclick=()=>work(async()=>{
  draw()
  say('Buscando créditos y páginas repetidas…')
  try {
-   groups = await api.analyze(s.chapters)
+   const analysis = await api.analyze(s.chapters)
+   candidates = analysis.candidates
+   groups = analysis.credits
    skip = new Set(groups.filter(group => group.separate).flatMap(group => group.items.map(item => item.file)))
    draw()
    return Volumes.validate(books) || summaryText()
@@ -75,7 +77,7 @@ $('start').onclick=$('open').onclick=()=>work(async()=>{
 $('export').onclick=()=>work(async()=>{
  if (Volumes.free(series.chapters,books).length && !confirm('Los capítulos sin asignar quedarán fuera. ¿Continuar?')) return summaryText()
  if (groups.some(group => group.pending) && !confirm('Las páginas pendientes se conservarán. ¿Exportar de todas formas?')) return 'Puedes revisar los grupos antes de exportar.'
- const out=await api.build(series.name,books,[...skip],$('format').value.toLowerCase())
+ const out=await api.build(series.name,books,[...skip],$('format').value.toLowerCase(),{keepFolders:$('folders').checked,trash:[...plan.trash]})
  if(out)return 'Exportación lista en '+out
 })
 

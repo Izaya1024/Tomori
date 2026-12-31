@@ -6,7 +6,8 @@ const historyEdits = []
 const free = () => Volumes.free(series.chapters, books)
 const mode = () => $('mode').selectedIndex
 const summaryText = () => (series.chapters.length - free().length) + ' de ' + series.chapters.length + ' capítulos asignados'
-const visiblePages = book => pages(book).filter(file => !skip.has(file))
+const removed = file => skip.has(file) || plan.trash.has(file)
+const visiblePages = book => pages(book).filter(file => !removed(file))
 const button = (parent, text, handler) => {
   const node = el(parent,'button',text)
   node.onclick = handler
@@ -101,6 +102,7 @@ function moveTo(index) {
 }
 
 function draw() {
+  refreshPlan()
   const available = free()
   $('workspace').hidden = $('rollback').hidden = false
   $('rollback').disabled = !historyEdits.length
@@ -137,7 +139,7 @@ function draw() {
   list.scrollTop = scroll
   renderEditor(books[active] || entries.at(-1))
   updateSummary()
-  const empty = books.flatMap(b => b.chapters).find(c => c.pages.every(f => skip.has(f)))
+  const empty = books.flatMap(b => b.chapters).find(c => c.pages.every(removed))
   const error = Volumes.validate(books) || (empty ? 'El capítulo '+empty.n+' quedó vacío. Revisa los créditos.' : '')
   $('export').disabled = Boolean(error)
   $('export').textContent = 'Exportar '+books.length+' '+$('format').value
@@ -276,13 +278,13 @@ function actions() {
   $('title').select()
 }
 
-async function setCover(file) {
+async function setCover(file, target = books[active]) {
   if (!file) return
-  const book = books[active]
+  const book = target
   if (skip.has(file)) return say('Primero recupera esa página desde la revisión de créditos.')
   try {
     await api.thumb(file)
-    if (books[active] === book) edit(() => book.cover = file)
+    if (books.includes(book)) edit(() => book.cover = file)
   } catch {
     say('No se pudo abrir la imagen de portada.')
   }
@@ -290,7 +292,7 @@ async function setCover(file) {
 
 const reader = $('reader')
 let previewId = 0
-function previewChapter(book,chapter) {
+function previewChapter(book,chapter,chooseCover) {
   const selector = $('chapter')
   selector.replaceChildren()
   book.chapters.forEach((c,i) => selector.add(new Option('Capítulo '+c.n,i)))
@@ -302,10 +304,10 @@ function previewChapter(book,chapter) {
     slider.value = index+1
     const file = current.pages[index]
     const id = ++previewId
-    $('pageInfo').textContent = (index+1)+' / '+current.pages.length+(skip.has(file)?' · En papelera':'')
+    $('pageInfo').textContent = (index+1)+' / '+current.pages.length+(removed(file)?' · En papelera':'')
     $('before').disabled = index === 0
     $('after').disabled = index === current.pages.length-1
-    $('useCover').hidden = active < 0
+    $('useCover').hidden = !chooseCover && active < 0
     $('useCover').disabled = true
     $('page').hidden = true
     $('page').alt = 'Cargando…'
@@ -315,7 +317,7 @@ function previewChapter(book,chapter) {
       $('page').src = url
       $('page').hidden = false
       $('useCover').disabled = skip.has(file)
-      $('useCover').onclick = () => { reader.close(); edit(() => book.cover = file) }
+      $('useCover').onclick = () => { reader.close(); if (chooseCover) chooseCover(file); else edit(() => book.cover = file) }
     } catch {
       if (id === previewId) $('pageInfo').textContent = 'No se pudo abrir la página.'
     }

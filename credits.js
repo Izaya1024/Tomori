@@ -9,7 +9,7 @@ async function describe(page) {
   const pixels = await image.flatten({ background: 'white' }).resize(SIDE, SIDE, {
     fit: 'fill'
   }).toColourspace('srgb').raw().toBuffer()
-  return { ...page, ratio: width / height, pixels }
+  return { ...page, width, height, ratio: width / height, pixels }
 }
 
 function similar(a, b, tolerance) {
@@ -92,4 +92,4 @@ function classify(pages, memory = {}) {
   }
   return results.sort((a, b) => Number(b.pending) - Number(a.pending))
 }
-module.exports = { features, classify, signature }
+module.exports = { features, classify, signature, cluster }

@@ -55,7 +55,9 @@ async function jpg(file,dest){
   fs.copyFileSync(file,dest)
  }else await img.flatten({background:'white'}).jpeg({quality:94}).toFile(dest)
 }
-async function build(root,series,books,skip,format,progress){
+async function build(root,series,books,skip,format,progress,options={}){
+ const trash = new Map(options.trash || [])
+ const categories = new Set(['Portadas repetidas','Páginas duplicadas'])
  const error=require('./volumes').validate(books)
  if(error)throw Error(error)
  if(!['cbz','cbr'].includes(format))throw Error('Formato no válido')
@@ -79,8 +81,9 @@ async function build(root,series,books,skip,format,progress){
    const folder='Capítulo '+c.n
    for(const src of c.pages){
     if(src===book.cover){progress(++done,total);continue}
-    else if(skip.includes(src)){
-     const dest=p.join(out,'Papelera créditos',folder,p.basename(src))
+    else if(skip.includes(src) || trash.has(src)){
+     const category = categories.has(trash.get(src)) ? trash.get(src) : 'Créditos'
+     const dest=p.join(out,'Papelera',category,folder,p.basename(src))
      fs.mkdirSync(p.dirname(dest),{recursive:true})
      fs.copyFileSync(src,dest)
     }else await add(src,p.join(folder,String(++i).padStart(4,'0')+'.jpg'))
@@ -91,6 +94,11 @@ async function build(root,series,books,skip,format,progress){
   }
   const target=dir+'.'+format
   await archive(dir,target,files,format)
+  if (!options.keepFolders) {
+   for (const file of files) fs.unlinkSync(file)
+   for (const folder of new Set(files.map(file => p.dirname(file)))) fs.rmdirSync(folder)
+   fs.rmdirSync(dir)
+  }
  }
  return out
  }catch(e){throw Error(e.message+' · Salida parcial: '+out)}

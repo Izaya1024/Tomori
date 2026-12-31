@@ -131,3 +131,31 @@ section:has(#hero[hidden]){display:flex;flex-direction:column;background:transpa
 #mode{padding:0 6px}
 #library .line{flex-wrap:wrap}
 @media(min-width:1151px){.volume img{width:min(6vw,8.6vh)}.volume{padding:10px}}
+#coverManager{width:min(1070px,94vw);padding:22px 26px 12px;max-height:94vh}
+#coverManager h2{font-size:23px}
+.tabs,.bulk{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.tabs{border-bottom:1px solid #535078}
+.tabs button{border-radius:0;background:transparent;color:#d5d2ef}
+.tabs .current{color:var(--gold);border-bottom:3px solid}
+.managerBody{display:grid;grid-template-columns:31% 69%;height:clamp(305px,53vh,580px)}
+#choices,#selection{overflow:auto;min-width:0}
+#choices{border-right:1px solid #55527e;padding-right:12px}
+#choices button{display:flex;width:100%;text-align:left;align-items:center;gap:12px;height:auto;padding:10px;background:transparent;border:2px solid transparent;border-radius:12px;overflow-wrap:anywhere}
+#choices button.chosen,#choices button:hover{border-color:var(--gold);background:#373460}
+#choices img,#selection button:not(.previewTile) img{width:50px;height:74px;object-fit:contain;border-radius:6px}
+#selection{padding:0 12px 0 22px}
+.coverTools,.copies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.coverTools>div,.copies>div{display:flex;flex-direction:column;gap:7px;justify-content:center}
+.copies>div{padding:10px;background:#211f3b;border-radius:14px}
+.previewTile{padding:0;background:transparent;cursor:zoom-in;height:clamp(130px,22vh,240px)}
+.previewTile img{height:100%;width:100%;object-fit:contain}
+.coverTools .previewTile{height:clamp(180px,30vh,325px)}
+#coverManager .toggle,aside .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;margin:10px 0}
+.toggle input{height:17px;width:17px;flex-shrink:0;margin:0}
+#coverStatus{color:#ffd49d;text-align:center;padding-top:8px}
+#coverManager .controls{justify-content:flex-end}
+#import{margin-right:auto}
+#selection button:not(.previewTile){height:auto;padding:10px 14px}
+aside h2{margin-top:16px}
+aside .format{margin-top:18px}
+@media(max-height:820px){aside{padding:12px 18px}aside label,aside .toggle{margin-bottom:5px}aside h2{margin:8px 0 4px}aside button{margin-top:5px}aside .format{margin-top:10px}}

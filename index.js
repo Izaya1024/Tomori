@@ -5,13 +5,14 @@ app.whenReady().then(()=>{
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',e=>e.preventDefault())
  const progress=(a,b)=>win.webContents.send('progress',a,b)
+ const duplicates = require('./duplicates')
  const credits = require('./credits')
  const fs = require('node:fs')
  const library = path.join(app.getPath('userData'), 'credits-v1.json')
  const readLibrary = () => fs.existsSync(library) ? JSON.parse(fs.readFileSync(library, 'utf8')) : {}
  ipcMain.handle('analyze', async (_, chapters) => {
    const pages = await credits.features(chapters, progress)
-   return credits.classify(pages, readLibrary())
+   return { credits: credits.classify(pages, readLibrary()), candidates: await duplicates.duplicates(pages) }
  })
  ipcMain.handle('remember', (_, changes) => {
    const data = readLibrary()
@@ -29,12 +30,13 @@ app.whenReady().then(()=>{
   return result.filePaths[0]
  }
  ipcMain.handle('scan',async()=>{const dir=await pick();if(dir)return core.scan(dir)})
+ ipcMain.handle('importFolder', async () => { const dir = await pick(); if (dir) return duplicates.importFolder(dir) })
  ipcMain.handle('cover',()=>pick(true))
  ipcMain.handle('thumb',async(_,file)=>'data:image/jpeg;base64,'+(await sharp(file).resize(260,360,{fit:'inside'}).jpeg().toBuffer()).toString('base64'))
  ipcMain.handle('detect',async(_,files,limit)=>{const dir=await pick();if(dir)return core.detect(files,dir,limit,progress)})
- ipcMain.handle('build',async(_, ...args)=>{
+ ipcMain.handle('build',async(_, series, books, skip, format, options)=>{
   const dir=await pick()
-  if(dir){const out=await core.build(dir,...args,progress);await shell.openPath(out);return out}
+  if(dir){const out=await core.build(dir,series,books,skip,format,progress,options);await shell.openPath(out);return out}
  })
  if(process.argv.includes('--smoke-test')){
   const timer=setTimeout(()=>app.exit(2),12000)

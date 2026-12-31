@@ -43,7 +43,7 @@ const Volumes = {
     const assigned = new Set()
     for (const { title, chapters } of books) {
       if (!title || title.length > 120 || /[<>:"/\\|?*\x00-\x1f]|[ .]$/.test(title) ||
-          /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)|^papelera créditos$/i.test(title)) {
+          /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)|^papelera(?: créditos)?$/i.test(title)) {
         return 'Nombre de tomo no válido: ' + title
       }
       const key = title.toLowerCase()
