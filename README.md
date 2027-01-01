@@ -1,124 +1,64 @@
-# Tomori 灯
+<p align="center"><img src="assets/icons/lantern.png" width="84" alt=""></p>
+<h1 align="center">Tomori</h1>
+<p align="center">Arma tomos CBZ y CBR para tu lector a partir de capítulos de Mihon.</p>
+<p align="center">
+  <a href="README.md">Español</a> · <a href="README.en.md">English</a> ·
+  <a href="https://github.com/Izaya1024/Tomori/releases">Versiones</a> ·
+  <a href="https://github.com/Izaya1024/Tomori/issues">Reportar un problema</a>
+</p>
 
-Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos de Mihon en tomos CBZ o CBR. Interfaz en español, creada con Electron, Sharp y yazl.
+![Editor con 24 capítulos distribuidos en tres tomos](docs/screenshots/editor-es.png)
 
-## Uso
+Tomori funciona en **Windows x64**. Procesa las imágenes en tu equipo y conserva las carpetas originales. Puedes trabajar con varias series y retomar la sesión donde la dejaste.
 
-1. Abre Tomori.exe desde su carpeta completa. Elige la carpeta de una serie, con una subcarpeta por capítulo.
-2. Revisa los capítulos detectados y los saltos de numeración. Elige cuántos capítulos incluir por tomo y ajusta los límites con «Desde» y «Hasta». También puedes exportar por capítulo o como serie completa.
-3. Tomori compara miniaturas locales al abrir la serie. Separa plantillas horizontales similares que aparecen cerca de los extremos en al menos tres capítulos. Las coincidencias dudosas se conservan por defecto. Revisa los grupos antes de exportar, ya que una página del manga repetida también puede coincidir. Puedes añadir referencias propias.
-4. Elige una portada para cada tomo después de definir los cortes. Si eliges una página de ese tomo se mueve al inicio de la copia. Una portada externa se agrega como página adicional.
-5. Elige CBZ o CBR y exporta a una carpeta fuera de la serie. El formato CBR requiere Rar.exe en la instalación estándar de WinRAR en Archivos de programa.
+## Tu primer tomo
 
-Por defecto, cada serie tiene su propia carpeta de salida. Conserva los originales, agrupa las imágenes por capítulo dentro del archivo y deja las páginas descartadas en Papelera. Reserva espacio para las imágenes y los archivos comprimidos. Cada archivo mantiene una carpeta por capítulo, por ejemplo Tomo 1.cbr → Capítulo 1 → 0001.jpg. La portada elegida ocupa 0000.jpg dentro del primer capítulo.
+Si tienes la versión empaquetada, extrae la carpeta completa y abre `Tomori.exe`. Para CBZ ya tienes todo lo necesario. Para CBR necesitas WinRAR con `Rar.exe` en la ruta estándar de Archivos de programa.
 
-Admite JPG, JPEG, PNG, WebP, GIF, TIFF y AVIF compatibles con Sharp. Se copia el JPEG original y se convierte el resto a JPG con calidad configurable (94 por defecto), sin cambiar la resolución. En archivos animados o multipágina se usa la primera imagen. XML y .nomedia quedan fuera. Los capítulos se ordenan por número, incluidos especiales como 182.1.
+1. Abre la carpeta de la serie con una subcarpeta por capítulo.
+2. Elige cuántos capítulos tendrá cada tomo. Ajusta los límites o arrastra capítulos entre tomos. Haz doble clic en un capítulo para leer sus páginas.
+3. Revisa los créditos agrupados por similitud. El análisis automático funciona sin referencias propias y conserva las páginas dudosas por defecto.
+4. Elige una página o importa una portada. Revisa las copias repetidas antes de exportar.
+5. Selecciona CBZ o CBR y elige un destino fuera de la serie. Comprueba el resumen y confirma la exportación.
 
-## Varias series
+<details>
+<summary>Ver gestión de portadas y revisión de exportación</summary>
 
-Selecciona varias carpetas con Ctrl+clic o arrástralas a Tomori. También puedes abrir una carpeta que contenga directamente las series. Las rutas repetidas se omiten. Ctrl+O añade carpetas y Ctrl+Tab cambia de serie (con Mayús, en sentido inverso).
+![Gestión de portadas](docs/screenshots/covers-es.png)
 
-En «Series» puedes editar cada manga, abrir su carpeta, repetir el análisis o quitarlo de la sesión. Cada serie mantiene sus propios tomos, decisiones, portadas y formato. Ctrl+E exporta la serie activa. Ctrl+Mayús+E abre la selección de series.
+![Revisión de exportación](docs/screenshots/review-es.png)
 
-Marca las series que quieras y pulsa «Exportar selección». El destino es común y cada serie tiene su propia carpeta. Revisa las advertencias juntas antes de empezar. La cola avanza en orden. Puedes cancelar incluso durante un tomo. Los conflictos de archivos se resuelven según las preferencias de cada serie. Al terminar puedes reintentar solo los tomos pendientes desde el resumen.
+</details>
 
-## Revisión y verificación
+## Dentro de un tomo
 
-Al exportar, Tomori comprueba las imágenes originales, la numeración, las portadas y el espacio de destino. Busca saltos entre nombres con un prefijo común y números finales antes de aplicar descartes. Un salto es una pista que puedes revisar en el visor. Si falta una portada externa puedes aceptar el uso de la primera página. Los errores de una serie permiten continuar con las demás.
+Tomori copia los JPEG y convierte WebP, PNG y otros formatos compatibles a JPEG sin redimensionarlos. Omite XML y `.nomedia`. La portada elegida abre el primer capítulo.
 
-La revisión aparece si hay incidencias. Para verla siempre activa la opción en Preferencias → Exportación. El tamaño de cada tomo se estima con los JPEG originales y una muestra de hasta cuatro conversiones por tomo. El espacio necesario también considera los archivos temporales, las carpetas adicionales y la papelera. El tamaño real puede variar.
+```text
+Tomo 1.cbz
+├── Capítulo 1/
+│   ├── 0000.jpg
+│   └── 0001.jpg
+└── Capítulo 2/
+    └── 0001.jpg
+```
 
-Cada tomo se prepara por separado. La verificación básica contrasta la lista de archivos y su orden con las páginas previstas. La completa, activa por defecto, también comprueba los JPEG preparados, el contenido y CRC del CBZ o la integridad del CBR mediante WinRAR. El tomo se publica solo tras superar las comprobaciones. Al cancelar, la operación en curso puede tardar unos segundos en detenerse. Los tomos terminados se conservan y el temporal incompleto se elimina.
+Pulsa **F1** para abrir la ayuda. En Preferencias → Almacenamiento puedes guardar la sesión junto a Tomori para llevarla en una unidad externa. Los respaldos contienen rutas personales sin cifrar.
 
-El resumen indica cuánto ocupan los archivos finales y cuántas imágenes se convirtieron o descartaron. «Guardar informe» permite elegir dónde escribir el TXT. El informe incluye rutas locales.
-
-## Preferencias y última sesión
-
-Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza los valores predeterminados. Los cambios del editor se limitan a la serie actual. La ventana y el panel lateral pueden recordar su estado de forma independiente.
-
-- General controla la ventana, los avisos y la apertura de la carpeta de salida.
-- Tomos incluye nombres predefinidos y plantillas. Por ejemplo, `{manga} - Tomo {numero:02} [{inicio}-{fin}]` genera «Serie - Tomo 01 [1-10]». Los nombres editados a mano tienen prioridad.
-- Limpieza permite ajustar créditos, duplicados y papelera. Al desactivar la papelera, los descartes quedan fuera de la exportación y sus originales permanecen intactos.
-- Exportación permite elegir formato, calidad JPG, carpetas adicionales y destino. Si ya existe la carpeta, se puede preguntar, crear una copia numerada o reemplazar los archivos de tomo coincidentes con respaldo. Las subcarpetas existentes se conservan y las nuevas se numeran.
-
-Al abrir Tomori puedes retomar todas las series abiertas o descartar su sesión. Se guardan rutas, distribución, portadas, decisiones y ajustes de la edición, sin duplicar las imágenes ni guardar el historial de deshacer. Al iniciar una sesión nueva se pide confirmación antes de sustituir la anterior. Mantén las imágenes en sus ubicaciones originales. Si mueves la carpeta completa podrás localizarla al continuar.
-
-Por defecto los datos se guardan en la carpeta de usuario de Tomori en %APPDATA%. Restablecer preferencias no borra la biblioteca de créditos. Borrar sus decisiones requiere confirmación.
-
-## Portadas y páginas repetidas
-
-En «Gestionar portadas» se pueden importar imágenes por número de tomo desde una carpeta. Se admiten nombres como 01.jpg, Tomo 2.png y Vol. 03.webp. Si hay varias candidatas, elige una antes de aplicar. La portada personalizada va siempre al inicio del archivo.
-
-- «Portadas repetidas» compara las primeras páginas verticales a color dentro de cada tomo. Por defecto se conserva una copia por conjunto de archivos idénticos. Una portada importada sustituye a todas las copias repetidas salvo que desactives esa opción en «Por tomo». Las variantes visualmente parecidas requieren revisión.
-- «Otras páginas» conserva las coincidencias por defecto. Amplía una miniatura y marca solo las imágenes que deban quedar fuera del tomo.
-- «Aplicar cambios» actualiza la selección antes de exportar. Ctrl+Z permite deshacerla. Al mover capítulos se recalculan las coincidencias en cada tomo.
-
-Por defecto se generan archivos CBZ o CBR y, si hubo descartes, una papelera organizada por categoría. Activa «Guardar también carpetas JPG» para conservar las imágenes convertidas fuera de los archivos. La conversión a JPEG se realiza con Sharp. Los JPEG existentes se copian sin recompresión.
-
-## Editor de tomos
-
-Selecciona un tomo para editarlo. En modo Manual se crea un tomo vacío y todos los capítulos quedan disponibles en Sin asignar. En modo Cantidad, los intervalos se rellenan al abrir la serie. Al recortar un intervalo, los capítulos salen hacia el tomo vecino o quedan sin asignar. Al ampliarlo, se trasladan desde sus tomos de origen.
-
-- Usa Ctrl o Mayús para seleccionar varios capítulos. Arrástralos a un tomo o usa el menú de destino.
-- Haz doble clic en un capítulo o pulsa Enter para abrir el lector. Usa las flechas o la barra inferior para cambiar de página y Esc para salir. Puedes elegir una página como portada o soltar una imagen sobre la portada del editor.
-- El menú de tres puntos permite renombrar, dividir, fusionar, ordenar y eliminar tomos. Al eliminar un tomo sus capítulos quedan sin asignar.
-- Ctrl+Z revierte hasta 60 cambios durante la sesión. El historial de deshacer se reinicia al cerrar.
-
-No se exportan capítulos sin asignar. Tomori avisa si hay capítulos pendientes y bloquea nombres duplicados o no válidos y tomos vacíos.
-
-## Revisión de créditos
-
-Las flechas izquierda y derecha conservan o separan el grupo. Haz clic en una miniatura para ampliarla o marca páginas individuales. Ctrl+Z deshace la última decisión. Enter o Listo confirma y Esc cancela. Las decisiones explícitas del análisis automático se guardan como huellas de miniaturas en credits-v1.json dentro de la carpeta de datos local de Tomori. Se aplican a imágenes con la misma huella al abrir otra serie. Las referencias manuales se usan solo en la sesión.
-
-El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las páginas separadas se copian en Papelera/Créditos durante la exportación. No se modifica la descarga original.
-
-## Estructura del proyecto
-
-- `src/main` gestiona la ventana de Electron y los mensajes entre procesos.
-- `src/renderer` contiene la interfaz y el estado de la sesión activa.
-- `src/services` analiza las imágenes, guarda datos y genera y verifica los tomos.
-- `src/shared` reúne las reglas de edición, portadas y preferencias.
-- `assets` contiene los iconos y las ilustraciones.
-- `tests` contiene las pruebas automatizadas por funcionalidad.
-
-## Almacenamiento y respaldos
-
-En Preferencias → Almacenamiento puedes elegir «En este equipo» o «Junto a Tomori». Al guardar, confirma el reinicio. Si el destino ya tiene datos, elige entre abrir los existentes o trasladar la configuración actual. Tomori conserva el origen y respalda los datos antes de sustituirlos. No cambies de modo durante un análisis o una exportación.
-
-En modo portable conserva la carpeta **Datos** y el indicador **portable.ini** junto a Tomori.exe. Para actualizar, extrae la nueva versión en otra carpeta y copia ambos elementos con Tomori cerrado. Los archivos de la misma unidad se referencian mediante rutas relativas. Mueve las carpetas de mangas y portadas manteniendo la misma disposición. Las rutas de otras unidades siguen siendo absolutas.
-
-Si la unidad no permite escribir, el inicio ofrece usar el perfil local por esta vez o abrir los datos portables en solo lectura. En este último caso los cambios se pierden al cerrar. Windows y Electron pueden crear archivos temporales en el equipo.
-
-«Crear respaldo» guarda en un ZIP las preferencias, la sesión, las rutas, el estado de la ventana y las decisiones de limpieza. No guarda imágenes, exportaciones ni cachés. Contiene rutas personales sin cifrar. Al restaurar, revisa el resumen y confirma el reinicio. El límite es de 64 MB sin comprimir. Los respaldos portables resuelven las rutas desde la ubicación de Tomori al restaurar.
-
-La carpeta Respaldos de cada perfil conserva los tres últimos ZIP automáticos. Los respaldos manuales se gestionan por separado.
-
-## Idioma, ayuda y diagnóstico
-
-En Preferencias → General elige Español o English y guarda para cambiar el idioma sin reiniciar. En Tomos → Idioma de los nombres puedes usar el idioma de la interfaz o fijar español o inglés para los nombres predeterminados de los tomos y las carpetas de capítulos. Se respetan las plantillas personalizadas y los nombres editados. Los archivos ya exportados se mantienen intactos.
-
-F1 abre la ayuda local, los atajos y la información del sistema. Ctrl + , abre Preferencias y Ctrl + B alterna el panel lateral. En el editor usa Ctrl + N para crear un tomo, F2 para renombrarlo, Ctrl + A para seleccionar los capítulos y Esc para desmarcarlos. En el visor, Inicio y Fin van a los extremos del capítulo y Ctrl + flecha izquierda o derecha cambia de capítulo dentro del tomo.
-
-El diagnóstico se copia solo cuando lo solicitas. Incluye versión, plataforma, arquitectura, modo de almacenamiento, idioma y compatibilidad con formatos. No contiene rutas, nombres de usuario ni títulos de series. La detección de créditos se ejecuta al abrir una serie si están activos el análisis de apertura y la detección automática. Las referencias propias son opcionales.
-
-## Identidad visual
-
-El símbolo de Tomori reúne las hojas de un libro abierto y un farol de papel. El logo horizontal está en `assets/icons/tomori.svg` y se usa sobre índigo oscuro (#1F1E39). El farol combina coral (#F56B48) y crema (#FFF0D8). La versión monocromática usa el color del texto cuando se inserta en línea.
-
-El archivo maestro es `assets/icons/lantern.svg`. Ejecuta `npm run icons` para regenerar el logo horizontal, la variante monocromática, el PNG y el icono de Windows. Por debajo de 32 píxeles se simplifican los pliegues.
+[Guía completa](docs/guia.md) · [Historial de cambios](CHANGELOG.md)
 
 ## Desarrollo
 
-Con Node.js 26 y npm en Windows, ejecuta:
+Desde la raíz del proyecto en Windows con Node.js 26 y npm
 
 ```sh
 npm ci
 npm run check
 npm start
-npm run package
 ```
 
-El comando `npm run check` ejecuta ESLint, comprueba el formato con Prettier y ejecuta las pruebas. Para aplicar el formato usa `npm run format`.
+Para probar CBR con WinRAR usa `npm run test:rar`. Para generar la carpeta completa en `dist/Tomori-win32-x64`, ejecuta `npm run package`.
 
-Para incluir la prueba con WinRAR ejecuta `npm run test:rar`. El ejecutable y sus dependencias quedan en `dist/Tomori-win32-x64`. Para distribuir la aplicación se necesita la carpeta completa. Las pruebas generan imágenes sintéticas.
+## Licencia
 
+[MIT](LICENSE) © 2026–2027 Izaya1024. Electron, Sharp, yazl, yauzl y Nunito conservan sus propias licencias. Consulta las atribuciones en la ayuda de Tomori.

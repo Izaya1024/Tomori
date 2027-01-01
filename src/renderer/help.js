@@ -182,6 +182,7 @@ async function renderInfo(name) {
     ])
       el(changes, 'p', I18n.text(version) + ' · ' + I18n.text(description))
     const licenses = sectionDetails(section, 'Licencias y atribuciones')
+    el(licenses, 'p', 'Tomori · MIT · © 2026–2027 Izaya1024')
     for (const [id, label] of [
       ['electron', 'Electron · MIT'],
       ['sharp', 'Sharp · Apache 2.0'],

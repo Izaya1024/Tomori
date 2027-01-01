@@ -13,7 +13,7 @@
     "format:check": "prettier --check src tests scripts eslint.config.js",
     "check": "npm run lint && npm run format:check && npm test",
     "prepackage": "node scripts/check-output.js",
-    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(Datos|portable.ini|tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|package-lock.json)\" --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
+    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(Datos|portable.ini|tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|README.en.md|CHANGELOG.md|package-lock.json)\" --extra-resource=LICENSE --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
   },
   "keywords": [],
   "author": "Izaya1024",
@@ -31,5 +31,6 @@
     "sharp": "^0.35.6",
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
-  }
+  },
+  "license": "MIT"
 }
