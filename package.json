@@ -38,5 +38,10 @@
     "yauzl": "^3.4.0",
     "yazl": "^3.3.1"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "@electron/asar": {
+      "glob": "15.0.14"
+    }
+  }
 }
