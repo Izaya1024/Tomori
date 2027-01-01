@@ -98,7 +98,7 @@ async function checkTasks(selection, root, pending) {
       }
       if (!task.errors.length) reserved = used
     } catch (e) {
-      task.errors.push(e.message)
+      task.errors.push(readableError(e.message))
     }
   }
   running = null
@@ -212,11 +212,11 @@ async function executeTasks(tasks, root) {
         } else {
           completed = result.completed
           out = result.out || out
-          issue = result.error
+          issue = result.error && readableError(result.error)
           if (out) used.add(out.split(/[\\/]/).at(-1).toLowerCase())
         }
       } catch (e) {
-        issue = e.message
+        issue = readableError(e.message)
       }
       if (issue && !preferences.continueErrors) stopRequested = true
     }
@@ -298,7 +298,7 @@ function summary({ retry, entries, seconds }, batch, root) {
     try {
       if (await api.report(lines.join('\r\n'))) save.textContent = 'Informe guardado'
     } catch (error) {
-      alert(error.message)
+      notifyProblem(error.message)
     }
   })
   if (retry.size)
@@ -338,7 +338,7 @@ async function exportJobs(selection, batch, pending, destination) {
     summary(await executeTasks(tasks, root), batch, root)
   } catch (error) {
     transfer.close()
-    alert(error.message)
+    notifyProblem(error.message)
   } finally {
     exporting = false
     running = null

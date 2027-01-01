@@ -59,7 +59,7 @@ async function work(fn) {
   try {
     say((await fn()) || 'Listo para continuar.')
   } catch (e) {
-    say(e.message)
+    say(readableError(e.message))
   } finally {
     bar.hidden = true
     document.body.inert = false

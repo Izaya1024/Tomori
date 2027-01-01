@@ -42,16 +42,18 @@ function restoreSettings(values) {
   settings()
 }
 for (const id of ['mode', 'size', 'first'])
-  $(id).onchange = () => {
+  $(id).onchange = async () => {
     if (!['size', 'first'].every((key) => $(key).value && $(key).checkValidity())) {
       restoreSettings(previous)
       return say('Usa números enteros entre 1 y 9999.')
     }
     if (
       series &&
-      !confirm(
-        'Se reemplazará la distribución y las portadas elegidas. Puedes deshacer el cambio. ¿Continuar?',
-      )
+      !(await ask(
+        '¿Reorganizar los tomos?',
+        'Se reemplazarán la distribución y las portadas elegidas. Puedes deshacer el cambio con Ctrl + Z.',
+        'Reorganizar',
+      ))
     )
       return restoreSettings(previous)
     if (series) snapshot()
@@ -164,7 +166,7 @@ function draw() {
     row.className = 'volume' + (index === active ? ' chosen' : '')
     row.onclick = () => choose(index)
     row.ondragover = (e) => {
-      if (dragging) {
+      if (dragging || (index >= 0 && hasCoverImage(e))) {
         e.preventDefault()
         row.classList.add('over')
       }
@@ -176,6 +178,9 @@ function draw() {
       if (dragging) {
         dragging = false
         moveSelectionTo(index)
+      } else if (index >= 0 && hasCoverImage(e)) {
+        e.stopPropagation()
+        setCover(api.filePath(e.dataTransfer.files[0]), book)
       }
     }
     const files = visiblePages(book)
@@ -243,7 +248,7 @@ function renderEditor(book) {
     button(tools, 'Elegir portada', async () => setCover(await api.cover()))
     if (book.cover) button(tools, 'Restablecer', () => edit(() => delete book.cover))
     cover.ondragover = (e) => {
-      if (!dragging) {
+      if (!dragging && hasCoverImage(e)) {
         e.preventDefault()
         cover.classList.add('over')
       }

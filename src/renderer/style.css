@@ -46,7 +46,7 @@ header {
   padding-right: 155px;
 }
 header img {
-  width: 32px;
+  width: 37px;
 }
 #open {
   app-region: no-drag;
@@ -188,7 +188,7 @@ footer {
 #shelf {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 14px;
   align-self: center;
   padding-bottom: 2vh;
 }
@@ -216,7 +216,7 @@ figure {
   content: '';
   position: absolute;
   inset: 8px 8px 8px 14px;
-  border: 2px dashed #c1a98d;
+  border: 1px solid #c1a98d;
   border-radius: 6px;
 }
 .book strong {
@@ -1188,4 +1188,175 @@ aside .format {
 }
 .checkError {
   color: #ffabb4;
+}
+
+:root {
+  --danger: #ff8896;
+  --success: #83d6ae;
+}
+header svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#collapse,
+#gear {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: #dedcf6;
+  border-radius: 12px;
+}
+#collapse:hover,
+#gear:hover {
+  background: var(--field);
+  color: var(--ink);
+}
+#collapse[aria-expanded='false'] {
+  color: var(--gold);
+}
+#hint {
+  margin: 10px auto 0;
+}
+.welcome:has(#recent:not([hidden])) #hint {
+  display: none;
+}
+#recent:not([hidden]) {
+  padding: 6px 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 12px auto 0;
+  border-radius: 14px;
+  background: var(--bg);
+}
+#recent #resume {
+  background: var(--gold);
+  color: var(--bg);
+}
+#recent #discard {
+  background: none;
+  color: #dedcf6;
+  padding: 0 8px;
+}
+#recent #discard:hover {
+  color: var(--danger);
+}
+.welcome:has(#recent:not([hidden])) #start {
+  background: var(--field);
+  color: var(--ink);
+  height: 38px;
+  font-size: 15px;
+}
+#notice {
+  width: min(460px, 92vw);
+  padding: 26px;
+}
+#noticeTitle {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+#noticeText {
+  margin: 12px 0 24px;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  max-height: 42vh;
+  overflow: auto;
+}
+#notice form div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+#notice button {
+  height: 42px;
+  font-size: 15px;
+  padding: 0 20px;
+}
+#notice .destructive {
+  background: var(--danger);
+}
+#notice .destructive:hover {
+  background: #ffb5be;
+}
+#dropHint {
+  position: fixed;
+  inset: 72px 24px 76px;
+  border: 2px dashed var(--gold);
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  background: #1f1e39f5;
+}
+#dropHint img {
+  width: 68px;
+  margin-bottom: 10px;
+}
+#dropHint strong {
+  font-size: 26px;
+}
+.coverTools.over,
+.cover.over {
+  outline: 3px solid var(--gold);
+  outline-offset: -3px;
+  background: #ffb66918;
+}
+.checkBlock small {
+  color: var(--success);
+}
+input[type='checkbox'],
+summary {
+  cursor: pointer;
+}
+button:enabled:active {
+  filter: brightness(0.91);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: appear 0.15s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@media (max-height: 760px) {
+  .welcome {
+    padding: 8px 12px;
+  }
+  #hero:has(#recent:not([hidden])) .book {
+    width: 88px;
+  }
+  #recent:not([hidden]) {
+    gap: 6px;
+    margin-top: 7px;
+  }
+  #recent strong {
+    max-width: 165px;
+  }
+  #hint {
+    margin-top: 5px;
+  }
 }

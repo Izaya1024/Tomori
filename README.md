@@ -81,6 +81,12 @@ El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las
 - `assets` contiene los iconos y las ilustraciones.
 - `tests` contiene las pruebas automatizadas por funcionalidad.
 
+## Identidad visual
+
+El símbolo de Tomori reúne las hojas de un libro abierto y un farol de papel. El logo horizontal está en `assets/icons/tomori.svg` y se usa sobre índigo oscuro (#1F1E39). El farol combina coral (#F56B48) y crema (#FFF0D8). La versión monocromática usa el color del texto cuando se inserta en línea.
+
+El archivo maestro es `assets/icons/lantern.svg`. Ejecuta `npm run icons` para regenerar el logo horizontal, la variante monocromática, el PNG y el icono de Windows. Por debajo de 32 píxeles se simplifican los pliegues.
+
 ## Desarrollo
 
 Con Node.js 26 y npm en Windows, ejecuta:

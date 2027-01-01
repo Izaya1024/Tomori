@@ -22,7 +22,7 @@ function saveSession() {
     try {
       focused.config = controlsConfig()
     } catch (error) {
-      say(error.message)
+      say(readableError(error.message))
     }
   }
   if (!jobs.length) return
@@ -42,7 +42,7 @@ function saveSession() {
   const name = items[index].name + (items.length > 1 ? ' · ' + items.length + ' series' : '')
   api
     .saveSession({ name, index, items })
-    .catch((error) => say('No se pudo guardar la sesión. ' + error.message))
+    .catch((error) => say('No se pudo guardar la sesión. ' + readableError(error.message)))
 }
 
 function prepare({ series: s, state }, defaults) {
@@ -127,7 +127,7 @@ async function analyzeNext() {
     }
     j.analyzed = true
   } catch (error) {
-    j.error = error.message
+    j.error = readableError(error.message)
   }
   j.waiting = false
   analyzing = null
@@ -150,13 +150,21 @@ async function openSeries(resume = false, paths) {
   try {
     const result = resume ? await api.resume() : await api.scan(paths)
     if (!result) return
-    if (result.errors?.length) alert(result.errors.join('\n'))
-    if (!result.items.length) return alert('No se encontraron series con carpetas de capítulos.')
+    if (result.errors?.length) await notifyProblem(result.errors.join('\n'))
+    if (!result.items.length)
+      return result.errors?.length
+        ? undefined
+        : notifyProblem('No se encontraron series con carpetas de capítulos.')
     if (
       !resume &&
       !jobs.length &&
       !$('recent').hidden &&
-      !confirm('¿Reemplazar la sesión guardada?')
+      !(await ask(
+        '¿Reemplazar la sesión guardada?',
+        'Si abres otras carpetas perderás la edición anterior.',
+        'Reemplazar',
+        true,
+      ))
     )
       return
     const dirs = new Set(jobs.map((j) => j.series.dir.toLowerCase()))
@@ -180,7 +188,7 @@ async function openSeries(resume = false, paths) {
     refreshCollection()
     analyzeNext()
   } catch (error) {
-    alert(error.message)
+    notifyProblem(error.message)
   }
 }
 

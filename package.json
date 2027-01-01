@@ -5,6 +5,7 @@
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",
+    "icons": "node scripts/icons.js",
     "test": "node --test tests/*.test.js",
     "test:rar": "node --test tests/*.test.js",
     "lint": "eslint src/main src/shared src/services tests scripts && node scripts/lint-renderer.js",

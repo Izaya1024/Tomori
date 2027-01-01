@@ -11,14 +11,31 @@
   <header>
     <img src="../../assets/icons/lantern.svg" alt="" />
     Tomori
-    <button id="collapse" title="Mostrar u ocultar ajustes">☰</button>
+    <button
+      id="collapse"
+      title="Mostrar u ocultar ajustes"
+      aria-label="Panel de ajustes"
+      aria-expanded="true"
+    >
+      <svg viewBox="0 0 24 24">
+        <rect x="2.5" y="4" width="19" height="16" rx="3" />
+        <path d="M9 4v16" />
+      </svg>
+    </button>
     <div id="switcher" hidden>
       <button id="backSeries" title="Serie anterior">‹</button>
       <button id="seriesList">Series</button>
       <button id="nextSeries" title="Serie siguiente">›</button>
     </div>
-    <button id="open">Abrir serie</button>
-    <button id="gear" title="Preferencias" aria-label="Preferencias">⚙</button>
+    <button id="open" title="Abrir carpetas (Ctrl + O)">Abrir serie</button>
+    <button id="gear" title="Preferencias" aria-label="Preferencias">
+      <svg viewBox="0 0 24 24">
+        <path
+          d="M10 2h4l.6 2.7 2 .9 2.4-1.2 2.2 3.5-2 2.1v4l2 2.1-2.2 3.5-2.4-1.2-2 .9L14 22h-4l-.6-2.7-2-.9L5 19.6l-2.2-3.5 2-2.1v-4l-2-2.1L5 4.4l2.4 1.2 2-.9Z"
+        />
+        <circle cx="12" cy="12" r="3.3" />
+      </svg>
+    </button>
   </header>
   <main>
     <aside>
@@ -50,13 +67,25 @@
         <summary>Usar referencias propias</summary>
         <label>
           Tolerancia
-          <input id="limit" type="number" min="0" max="64" value="8" />
+          <input
+            id="limit"
+            title="Un valor bajo exige mayor parecido con las referencias de créditos."
+            type="number"
+            min="0"
+            max="64"
+            value="8"
+          />
         </label>
         <button id="detect" disabled>Buscar por referencia</button>
       </details>
       <h2>Portadas</h2>
       <label class="toggle">
-        <input id="dedup" type="checkbox" checked />
+        <input
+          id="dedup"
+          title="Conserva una sola copia de las portadas idénticas dentro de cada tomo."
+          type="checkbox"
+          checked
+        />
         Quitar copias idénticas
       </label>
       <small id="dupSummary">Se revisan por tomo.</small>
@@ -69,7 +98,11 @@
         </select>
       </label>
       <label class="toggle">
-        <input type="checkbox" id="folders" />
+        <input
+          type="checkbox"
+          id="folders"
+          title="Guarda las páginas JPG por capítulo junto al archivo comprimido."
+        />
         Guardar también carpetas JPG
       </label>
     </aside>
@@ -81,11 +114,9 @@
         />
         <div class="welcome">
           <h1>Arma tu primer tomo</h1>
-          <p>
-            Abre o arrastra una o varias carpetas de Mihon. Podrás revisar el orden, elegir portadas
-            y separar los créditos.
-          </p>
+          <p>Organiza los capítulos de Mihon, elige las portadas y prepara tus tomos para leer.</p>
           <button class="red" id="start">Elegir carpetas</button>
+          <small id="hint">También puedes arrastrar aquí las carpetas de tus mangas.</small>
           <div id="recent" hidden>
             <strong id="recentName"></strong>
             <button id="resume">Continuar edición</button>
@@ -111,7 +142,9 @@
     <button id="rollback" hidden>↶ Deshacer</button>
     <div id="status">Las imágenes se procesan en este equipo.</div>
     <progress hidden></progress>
-    <button class="red" id="export" disabled>Exportar</button>
+    <button class="red" id="export" title="Exportar la serie activa (Ctrl + E)" disabled>
+      Exportar
+    </button>
   </footer>
   <dialog id="groups">
     <div class="row">
@@ -232,10 +265,26 @@
     <div id="results"></div>
     <div id="controls" class="batchLine"></div>
   </dialog>
+  <dialog id="notice" aria-labelledby="noticeTitle" aria-describedby="noticeText">
+    <form method="dialog">
+      <h2 id="noticeTitle"></h2>
+      <p id="noticeText"></p>
+      <div>
+        <button id="decline" value="cancel" autofocus>Cancelar</button>
+        <button id="accept" class="red" value="accept"></button>
+      </div>
+    </form>
+  </dialog>
+  <div id="dropHint" hidden>
+    <img src="../../assets/icons/lantern.svg" alt="" />
+    <strong>Suelta tus mangas aquí</strong>
+    <span>Se añadirán a las series abiertas.</span>
+  </div>
   <script src="../shared/preferences.js"></script>
   <script src="../shared/cover-plan.js"></script>
   <script src="../shared/volumes.js"></script>
   <script src="ui.js"></script>
+  <script src="feedback.js"></script>
   <script src="editor.js"></script>
   <script src="review.js"></script>
   <script src="covers.js"></script>

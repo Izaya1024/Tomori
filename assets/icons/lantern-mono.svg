@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Tomori</title>
+  <path d="M47 22a17 17 0 0 1 34 0" fill="none" stroke="currentColor" stroke-width="4"/>
+  <g fill="currentColor">
+    <rect x="40" y="20" width="48" height="9" rx="4.5"/>
+    <rect x="44" y="118" width="40" height="8" rx="4"/>
+    <path d="M12 45Q33 19 57 43Q63 49 63 62Q45 44 12 45M116 45Q95 19 71 43Q65 49 65 62Q83 44 116 45"/>
+  </g>
+  <g fill="currentColor">
+    <path d="M10 49Q46 48 62 68V83Q38 64 4 70Q5 58 10 49M118 49Q82 48 66 68V83Q90 64 124 70Q123 58 118 49"/>
+    <path d="M4 75Q38 68 62 89V101Q40 84 12 93Q6 86 4 75M124 75Q90 68 66 89V101Q88 84 116 93Q122 86 124 75"/>
+    <path d="M15 97Q40 88 62 107V116Q48 110 31 112Q21 106 15 97M113 97Q88 88 66 107V116Q80 110 97 112Q107 106 113 97"/>
+  </g>
+</svg>

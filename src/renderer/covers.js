@@ -36,10 +36,14 @@ $('manage').onclick = () => {
 }
 for (const name of ['byBook', 'byCopy', 'byPage']) $(name).onclick = () => switchTab(name)
 $('cancelCovers').onclick = () => manager.close()
-$('applyCovers').onclick = () => {
+$('applyCovers').onclick = async () => {
   if (
     Object.keys(imports).length &&
-    !confirm('Hay portadas sin resolver. ¿Continuar sin sustituirlas?')
+    !(await ask(
+      '¿Aplicar las portadas elegidas?',
+      'Los tomos pendientes conservarán su portada actual.',
+      'Aplicar',
+    ))
   )
     return
   manager.close()
@@ -174,8 +178,13 @@ function renderBook(panel, book, view) {
   if (all.length)
     button(tools, 'Elegir página', () => previewChapter(book, book.chapters[0], assign))
   if (book.cover) button(tools, 'Usar primera página', () => assign(undefined))
-  body.ondragover = (e) => e.preventDefault()
+  body.ondragover = (e) => {
+    e.preventDefault()
+    body.classList.add('over')
+  }
+  body.ondragleave = () => body.classList.remove('over')
   body.ondrop = async (e) => {
+    body.classList.remove('over')
     e.preventDefault()
     const image = e.dataTransfer.files[0]
     if (!image) return

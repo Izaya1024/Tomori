@@ -36,7 +36,7 @@ async function enlarge(file) {
     img.src = await api.zoom(file)
   } catch (error) {
     viewer.close()
-    $('error').textContent = error.message
+    $('error').textContent = readableError(error.message)
   }
 }
 
@@ -124,7 +124,7 @@ async function saveReview() {
     dialog.close()
     draw()
   } catch (error) {
-    $('error').textContent = error.message
+    $('error').textContent = readableError(error.message)
   } finally {
     dialog.inert = false
   }

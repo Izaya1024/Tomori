@@ -25,13 +25,14 @@ function updateTotals() {
         : 'Elegir destino al exportar')
 }
 
-function removeJob(j) {
+async function removeJob(j) {
   if (
-    !confirm(
-      '¿Quitar ' +
-        j.series.name +
-        ' de la sesión? Se perderá su edición. Los originales se conservan.',
-    )
+    !(await ask(
+      '¿Quitar ' + j.series.name + ' de la sesión?',
+      'Se perderá la edición de esta serie. Los originales se conservan.',
+      'Quitar',
+      true,
+    ))
   )
     return
   jobs.splice(jobs.indexOf(j), 1)
@@ -39,7 +40,7 @@ function removeJob(j) {
     api
       .discard()
       .then(() => location.reload())
-      .catch((error) => alert(error.message))
+      .catch((error) => notifyProblem(error.message))
     return
   }
   if (focused === j) {
@@ -112,20 +113,25 @@ function renderRows() {
       el(actions, 'option', text)
     actions.disabled = j === analyzing
     actions.options[2].disabled = j.waiting
-    actions.onchange = () => {
+    actions.onchange = async () => {
       const action = actions.selectedIndex
       actions.selectedIndex = 0
       if (action === 1)
         api
           .reveal(j.series.dir)
           .then((error) => {
-            if (error) alert(error)
+            if (error) notifyProblem(error)
           })
-          .catch((error) => alert(error.message))
+          .catch((error) => notifyProblem(error.message))
       if (action === 3) return removeJob(j)
       if (
         action === 2 &&
-        (!j.analyzed || confirm('¿Reiniciar la revisión de créditos de esta serie?'))
+        (!j.analyzed ||
+          (await ask(
+            '¿Reanalizar los créditos?',
+            'Se reiniciará la revisión de ' + j.series.name + '.',
+            'Reanalizar',
+          )))
       ) {
         if (focused === j) focused = null
         j.error = null

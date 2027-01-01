@@ -82,8 +82,15 @@ field('Limpieza', 'tolerance', 'Tolerancia para referencias manuales', {
   max: 64,
 })
 const libraryInfo = el(panels.Limpieza.section, 'small')
-const clearMemory = button(panels.Limpieza.section, 'Borrar decisiones guardadas', () => {
-  if (confirm('¿Borrar las decisiones de créditos al guardar cambios?')) {
+const clearMemory = button(panels.Limpieza.section, 'Borrar decisiones guardadas', async () => {
+  if (
+    await ask(
+      '¿Borrar las decisiones de créditos?',
+      'Se eliminarán las referencias aprendidas cuando guardes los cambios.',
+      'Borrar',
+      true,
+    )
+  ) {
     clearMemory.dataset.reset = 'yes'
     libraryInfo.textContent = 'Se borrarán al guardar los cambios.'
   }
@@ -178,7 +185,7 @@ $('savePref').onclick = async () => {
     modal.close()
     say(series ? 'Preferencias guardadas para las próximas series.' : 'Preferencias guardadas.')
   } catch (error) {
-    $('prefError').textContent = error.message
+    $('prefError').textContent = readableError(error.message)
   }
 }
 
@@ -194,7 +201,15 @@ function applyDefaults(values) {
 
 $('resume').onclick = () => openSeries(true)
 $('discard').onclick = async () => {
-  if (!confirm('¿Descartar la última edición? Los archivos originales se conservan.')) return
+  if (
+    !(await ask(
+      '¿Descartar la última edición?',
+      'Los archivos originales se conservan.',
+      'Descartar',
+      true,
+    ))
+  )
+    return
   await api.discard()
   $('recent').hidden = true
 }
@@ -208,12 +223,14 @@ api
     preferences = data.prefs
     applyDefaults(preferences)
     if (preferences.sidebar && data.compact) document.querySelector('main').classList.add('compact')
+    syncSidebar()
     if (data.session) {
       $('recent').hidden = false
       $('recentName').textContent = data.session
+      $('recentName').title = data.session
     }
   })
-  .catch((error) => say(error.message))
+  .catch((error) => say(readableError(error.message)))
 
 const editors = [modal, manager, dialog, $('actions')]
 const pendingEditors = new Set()
