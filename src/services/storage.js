@@ -2,53 +2,87 @@ const fs = require('node:fs')
 const path = require('node:path')
 const prefs = require('../shared/preferences')
 
-function storage(dir) {
-  fs.mkdirSync(dir, { recursive: true })
+const { keys, mapPaths, validate, atomic, recover } = require('./profile')
+
+function storage(dir, { base, readOnly = false } = {}) {
+  if (!readOnly) {
+    fs.mkdirSync(dir, { recursive: true })
+    recover(dir)
+  }
   const file = (key) => path.join(dir, key + '.json')
-  function read(key, fallback, validate = (data) => data) {
+  const memory = new Map()
+  const issues = new Set()
+  function read(key, fallback, normalize = (data) => data) {
+    if (memory.has(key)) return memory.get(key) === null ? fallback : normalize(memory.get(key))
     for (const suffix of ['', '.bak']) {
       try {
-        return validate(JSON.parse(fs.readFileSync(file(key) + suffix, 'utf8')))
+        const data = mapPaths(JSON.parse(fs.readFileSync(file(key) + suffix, 'utf8')), base, false)
+        return normalize(validate(key, data))
       } catch (error) {
-        if (error.code !== 'ENOENT') console.warn('No se pudo cargar ' + key, error.message)
+        if (error.code !== 'ENOENT') {
+          console.warn('No se pudo cargar ' + key, error.message)
+          issues.add(key)
+        }
       }
     }
     return fallback
   }
+  function preserve(key) {
+    const target = file(key)
+    if (issues.has(key) && fs.existsSync(target)) {
+      fs.copyFileSync(target, target + '.recuperar-' + Date.now(), fs.constants.COPYFILE_EXCL)
+      issues.delete(key)
+    }
+  }
   function write(key, data) {
-    const dest = file(key)
-    fs.writeFileSync(dest + '.tmp', JSON.stringify(data))
-    if (key === 'preferencias' && fs.existsSync(dest)) {
+    validate(key, data)
+    if (readOnly) {
+      memory.set(key, data)
+      return
+    }
+    const target = file(key)
+    preserve(key)
+    if (key === 'preferencias' && fs.existsSync(target)) {
+      const old = fs.readFileSync(target, 'utf8')
       try {
-        prefs.validate(JSON.parse(fs.readFileSync(dest, 'utf8')))
-        fs.copyFileSync(dest, dest + '.bak')
-      } catch {
-        /* Conservar el último respaldo válido. */
+        prefs.validate(JSON.parse(old))
+        atomic(target + '.bak', old)
+      } catch (error) {
+        if (error.code) throw error
       }
     }
-    fs.renameSync(dest + '.tmp', dest)
+    atomic(target, JSON.stringify(mapPaths(data, base, true)))
   }
-  const settings = () => read('preferencias', prefs.defaults, prefs.validate)
-  const session = () =>
-    read('sesion', null, (data) => {
-      if (Array.isArray(data?.items)) {
-        if (!data.items.length) return null
-        for (const item of data.items) {
-          if (!item.dir || !Array.isArray(item.books) || !Array.isArray(item.skip)) return null
-          prefs.validate(item.preferences)
-        }
-        return data
-      }
-      if (!data?.dir || !Array.isArray(data.books) || !Array.isArray(data.skip)) return null
-      prefs.validate(data.preferences)
-      return data
-    })
+  function snapshot() {
+    const data = {}
+    for (const key of keys) {
+      const value = read(key, null)
+      if (issues.has(key) && !readOnly) preserve(key)
+      if (value !== null) data[key] = value
+      else if (issues.has(key))
+        throw Error('Revisa el archivo dañado ' + key + '.json antes de continuar.')
+    }
+    return data
+  }
+  function discard() {
+    if (readOnly) {
+      memory.set('sesion', null)
+      return
+    }
+    preserve('sesion')
+    fs.rmSync(file('sesion'), { force: true })
+  }
   return {
+    dir,
+    base,
+    readOnly,
     read,
     write,
-    settings,
-    session,
-    discard: () => fs.rmSync(file('sesion'), { force: true }),
+    snapshot,
+    issues,
+    discard,
+    settings: () => read('preferencias', prefs.defaults, prefs.validate),
+    session: () => read('sesion', null),
   }
 }
 

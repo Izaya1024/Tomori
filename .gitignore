@@ -5,3 +5,6 @@ dist/
 *.jpg
 *.webp
 *.rar
+
+/Datos/
+/portable.ini

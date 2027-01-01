@@ -4,7 +4,7 @@ const modal = $('preferences')
 const fields = {}
 let directory = ''
 const panels = {}
-for (const name of ['General', 'Tomos', 'Limpieza', 'Exportación']) {
+for (const name of ['General', 'Tomos', 'Limpieza', 'Exportación', 'Almacenamiento']) {
   const section = el($('prefBody'), 'div')
   const tabButton = button($('prefNav'), name, () => showPanel(name))
   panels[name] = { section, tabButton }
@@ -157,6 +157,7 @@ function fillPreferences(data) {
 }
 $('gear').onclick = async () => {
   fillPreferences(preferences)
+  refreshStorage()
   clearMemory.dataset.reset = ''
   showPanel('General')
   modal.showModal()
@@ -179,10 +180,18 @@ $('savePref').onclick = async () => {
             : input.value
     }
     if (fields.template.value !== 'custom') data.pattern = fields.template.value
-    preferences = await api.preferences(Preferences.validate(data))
+    const validated = Preferences.validate(data)
+    if (modeChanged())
+      return await manageData('switch', {
+        preferences: validated,
+        clear: !!clearMemory.dataset.reset,
+      })
+    preferences = await api.preferences(validated)
     if (clearMemory.dataset.reset) await api.clearLibrary()
     if (!series) applyDefaults(preferences)
     modal.close()
+    if (activeStorage?.readOnly)
+      return say('Solo lectura. Las preferencias se aplicarán hasta cerrar Tomori.')
     say(series ? 'Preferencias guardadas para las próximas series.' : 'Preferencias guardadas.')
   } catch (error) {
     $('prefError').textContent = readableError(error.message)

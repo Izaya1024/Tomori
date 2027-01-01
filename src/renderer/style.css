@@ -1360,3 +1360,29 @@ button:enabled:active {
     margin-top: 5px;
   }
 }
+
+.dataPath {
+  overflow-wrap: anywhere;
+  margin: 14px 0 9px;
+  font-size: 14px;
+}
+.backupTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+#prefBody h3 {
+  margin: 16px 0 6px;
+}
+#prefBody [role='status'] {
+  overflow-wrap: anywhere;
+  color: var(--success);
+}
+.storageBadge {
+  color: var(--gold);
+  font-weight: 800;
+}
+#prefNav {
+  overflow: auto;
+}

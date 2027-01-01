@@ -5,6 +5,9 @@ contextBridge.exposeInMainWorld('api', {
   ...Object.fromEntries(
     [
       'initial',
+      'storageInfo',
+      'openData',
+      'manageData',
       'preferences',
       'destination',
       'saveSession',

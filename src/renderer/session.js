@@ -40,7 +40,7 @@ function saveSession() {
   }))
   const index = Math.max(0, jobs.indexOf(focused || preferred))
   const name = items[index].name + (items.length > 1 ? ' · ' + items.length + ' series' : '')
-  api
+  return api
     .saveSession({ name, index, items })
     .catch((error) => say('No se pudo guardar la sesión. ' + readableError(error.message)))
 }

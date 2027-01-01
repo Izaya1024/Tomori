@@ -12,7 +12,8 @@
     "format": "prettier --write src tests scripts eslint.config.js",
     "format:check": "prettier --check src tests scripts eslint.config.js",
     "check": "npm run lint && npm run format:check && npm test",
-    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|package-lock.json)\" --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
+    "prepackage": "node scripts/check-output.js",
+    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(Datos|portable.ini|tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|package-lock.json)\" --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
   },
   "keywords": [],
   "author": "Izaya1024",

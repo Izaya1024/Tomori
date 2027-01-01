@@ -43,7 +43,7 @@ Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza lo
 
 Al abrir Tomori puedes retomar todas las series abiertas o descartar su sesión. Se guardan rutas, distribución, portadas, decisiones y ajustes de la edición, sin duplicar las imágenes ni guardar el historial de deshacer. Al iniciar una sesión nueva se pide confirmación antes de sustituir la anterior. Mantén las imágenes en sus ubicaciones originales. Si mueves la carpeta completa podrás localizarla al continuar.
 
-Los datos se guardan en la carpeta de usuario de Tomori en %APPDATA%. Restablecer preferencias no borra la biblioteca de créditos. Borrar sus decisiones requiere confirmación.
+Por defecto los datos se guardan en la carpeta de usuario de Tomori en %APPDATA%. Restablecer preferencias no borra la biblioteca de créditos. Borrar sus decisiones requiere confirmación.
 
 ## Portadas y páginas repetidas
 
@@ -80,6 +80,18 @@ El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las
 - `src/shared` reúne las reglas de edición, portadas y preferencias.
 - `assets` contiene los iconos y las ilustraciones.
 - `tests` contiene las pruebas automatizadas por funcionalidad.
+
+## Almacenamiento y respaldos
+
+En Preferencias → Almacenamiento puedes elegir «En este equipo» o «Junto a Tomori». Al guardar, confirma el reinicio. Si el destino ya tiene datos, elige entre abrir los existentes o trasladar la configuración actual. Tomori conserva el origen y respalda los datos antes de sustituirlos. No cambies de modo durante un análisis o una exportación.
+
+En modo portable conserva la carpeta **Datos** y el indicador **portable.ini** junto a Tomori.exe. Para actualizar, extrae la nueva versión en otra carpeta y copia ambos elementos con Tomori cerrado. Los archivos de la misma unidad se referencian mediante rutas relativas. Mueve las carpetas de mangas y portadas manteniendo la misma disposición. Las rutas de otras unidades siguen siendo absolutas.
+
+Si la unidad no permite escribir, el inicio ofrece usar el perfil local por esta vez o abrir los datos portables en solo lectura. En este último caso los cambios se pierden al cerrar. Windows y Electron pueden crear archivos temporales en el equipo.
+
+«Crear respaldo» guarda en un ZIP las preferencias, la sesión, las rutas, el estado de la ventana y las decisiones de limpieza. No guarda imágenes, exportaciones ni cachés. Contiene rutas personales sin cifrar. Al restaurar, revisa el resumen y confirma el reinicio. El límite es de 64 MB sin comprimir. Los respaldos portables resuelven las rutas desde la ubicación de Tomori al restaurar.
+
+La carpeta Respaldos de cada perfil conserva los tres últimos ZIP automáticos. Los respaldos manuales se gestionan por separado.
 
 ## Identidad visual
 
