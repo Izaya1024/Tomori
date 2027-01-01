@@ -174,7 +174,7 @@ async function renderInfo(name) {
     linkButton(section, 'issues', 'Informar de un problema')
     const changes = sectionDetails(section, 'Historial de cambios')
     for (const [version, description] of [
-      ['En desarrollo', 'Identidad visual, almacenamiento portable, respaldos, ayuda e idiomas.'],
+      ['1.0.0', 'Identidad visual, almacenamiento portable, respaldos, ayuda e idiomas.'],
       ['0.9.0', 'Revisión y verificación de tomos, cancelación segura e informes opcionales.'],
       ['0.8.0', 'Gestión y exportación de varias series.'],
       ['0.7.0', 'Preferencias y recuperación de la última sesión.'],

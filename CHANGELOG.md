@@ -1,6 +1,6 @@
 # Historial de cambios
 
-## 1.0.0 en desarrollo
+## 1.0.0
 
 - Nueva identidad visual con un farol inspirado en un libro abierto.
 - Almacenamiento local o portable, migración de perfiles y respaldos.

@@ -1,6 +1,6 @@
 {
   "name": "tomori",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Aplicación de escritorio para preparar y exportar mangas en CBZ y CBR.",
   "main": "src/main/index.js",
   "scripts": {
@@ -13,7 +13,8 @@
     "format:check": "prettier --check src tests scripts eslint.config.js",
     "check": "npm run lint && npm run format:check && npm test",
     "prepackage": "node scripts/check-output.js",
-    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(Datos|portable.ini|tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|README.en.md|CHANGELOG.md|package-lock.json)\" --extra-resource=LICENSE --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
+    "package": "node scripts/package.js",
+    "release": "npm run check && node scripts/release.js"
   },
   "keywords": [],
   "author": "Izaya1024",

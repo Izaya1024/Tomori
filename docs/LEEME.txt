@@ -1,0 +1,16 @@
+Tomori · Windows x64
+
+Extrae toda la carpeta antes de abrir Tomori.exe. Pulsa F1 para ver la ayuda.
+CBZ funciona directamente. CBR requiere WinRAR instalado en Archivos de programa.
+Los ajustes se guardan en el equipo. Para llevarlos contigo, elige
+Preferencias → Almacenamiento → Junto a Tomori.
+Para actualizar, conserva Datos y portable.ini si usas el modo portable.
+Los respaldos contienen rutas personales. No los compartas públicamente.
+
+Extract the entire folder before starting Tomori.exe. Press F1 for help.
+CBZ works out of the box. CBR requires WinRAR installed in Program Files.
+Settings are local by default. Select portable storage in Preferences to
+keep them next to Tomori. Keep Datos and portable.ini when upgrading.
+Backups contain personal paths. Do not share them publicly.
+
+https://github.com/Izaya1024/Tomori

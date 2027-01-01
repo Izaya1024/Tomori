@@ -62,3 +62,7 @@ To test CBR with WinRAR, run `npm run test:rar`. To build the complete applicati
 ## License
 
 [MIT](LICENSE) © 2026–2027 Izaya1024. Electron, Sharp, yazl, yauzl and Nunito retain their own licenses. See the acknowledgements in Tomori’s help panel.
+
+## Distribution
+
+On Windows x64, run `npm run release` to check the project and generate the ZIP and `SHA256SUMS.txt` in `dist/<version>/`. The command stops if the folder already exists. Publishing is manual. See the [bilingual release notes for 1.0.0](docs/v1.0.0.md).
