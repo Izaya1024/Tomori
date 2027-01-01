@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const fs = require('node:fs'),
   p = require('node:path'),
   sharp = require('sharp'),
@@ -30,13 +31,13 @@ function scan(dir) {
       continue
     }
     const n = m[1].replace(',', '.').replace(/^0+(?=\d)/, '')
-    if (chapters.some((c) => c.n === n)) throw Error('Capítulo duplicado: ' + n)
+    if (chapters.some((c) => c.n === n)) throw Error(I18n.text('Capítulo duplicado: ') + n)
     chapters.push({ n, pages })
   }
   chapters.sort((a, b) => sort(a.n, b.n))
   if (!chapters.length)
     throw Object.assign(
-      Error('Selecciona la carpeta de la serie que contiene las carpetas de capítulos.'),
+      Error(I18n.text('Selecciona la carpeta de la serie que contiene las carpetas de capítulos.')),
       { code: 'NO_CHAPTERS' },
     )
   return { name: p.basename(dir), chapters, ignored, empty }
@@ -65,7 +66,7 @@ function distance(a, b) {
 async function detect(files, dir, limit, progress) {
   const refs = []
   for (const f of images(dir)) refs.push([f, await fingerprint(f)])
-  if (!refs.length) throw Error('No hay referencias en esa carpeta.')
+  if (!refs.length) throw Error(I18n.text('No hay referencias en esa carpeta.'))
   const matches = []
   for (const [i, file] of files.entries()) {
     const hash = await fingerprint(file)
@@ -92,18 +93,19 @@ async function jpg(file, dest, quality = 94) {
 }
 async function build(root, series, books, skip, format, progress, options = {}) {
   const trash = new Map(options.trash || [])
+  const chapterLabel = options.nameLanguage === 'en' ? 'Chapter ' : 'Capítulo '
   const categories = new Set(['Portadas repetidas', 'Páginas duplicadas'])
   const error = require('../shared/volumes').validate(books)
   if (error) throw Error(error)
-  if (!['cbz', 'cbr'].includes(format)) throw Error('Formato no válido')
+  if (!['cbz', 'cbr'].includes(format)) throw Error(I18n.text('Formato no válido'))
   if (format === 'cbr' && !fs.existsSync(rar))
-    throw Error('Instala WinRAR en Archivos de programa para crear CBR.')
+    throw Error(I18n.text('Instala WinRAR en Archivos de programa para crear CBR.'))
   if (!series || p.basename(series) !== series || ['.', '..'].includes(series))
-    throw Error('Nombre de serie no válido.')
+    throw Error(I18n.text('Nombre de serie no válido.'))
   const output = require('./output')
   const targetDir = p.join(root, series)
   if (options.overwrite && !output.canReplace(targetDir, books))
-    throw Error('No se puede reemplazar una carpeta de origen.')
+    throw Error(I18n.text('No se puede reemplazar una carpeta de origen.'))
   const out = options.overwrite ? targetDir : output.uniqueDirectory(root, series)
   const signal = options.signal
   const excluded = new Set(skip)
@@ -125,10 +127,10 @@ async function build(root, series, books, skip, format, progress, options = {}) 
         await jpg(src, dest, options.quality)
         files.push(dest)
       }
-      if (book.cover) await add(book.cover, p.join('Capítulo ' + book.chapters[0].n, '0000.jpg'))
+      if (book.cover) await add(book.cover, p.join(chapterLabel + book.chapters[0].n, '0000.jpg'))
       for (const c of book.chapters) {
         let i = 0
-        const folder = 'Capítulo ' + c.n
+        const folder = chapterLabel + c.n
         for (const src of c.pages) {
           signal?.throwIfAborted()
           if (src === book.cover) {
@@ -149,7 +151,7 @@ async function build(root, series, books, skip, format, progress, options = {}) 
         if (!i && c.pages.includes(book.cover) && c !== book.chapters[0])
           await add(book.cover, p.join(folder, '0001.jpg'))
         else if (!i && !(book.cover && c === book.chapters[0]))
-          throw Error(folder + ' quedaría vacío. Revisa los créditos.')
+          throw Error(folder + I18n.text(' quedaría vacío. Revisa los créditos.'))
       }
       const target = dir + '.' + format
       signal?.throwIfAborted()
@@ -162,7 +164,7 @@ async function build(root, series, books, skip, format, progress, options = {}) 
         ).length
         for (let n = 1; n <= count; n++) names.push(String(n).padStart(4, '0') + '.jpg')
         if (!names.length && chapter.pages.includes(book.cover)) names.push('0001.jpg')
-        return names.map((name) => p.join(dir, 'Capítulo ' + chapter.n, name))
+        return names.map((name) => p.join(dir, chapterLabel + chapter.n, name))
       })
       await verify(target, dir, expected, options.full !== false, signal)
       signal?.throwIfAborted()
@@ -184,7 +186,7 @@ async function build(root, series, books, skip, format, progress, options = {}) 
       return {
         out: completed.length ? out : null,
         completed,
-        error: signal?.aborted ? 'Exportación cancelada' : e.message,
+        error: signal?.aborted ? I18n.text('Exportación cancelada') : e.message,
       }
     throw e
   }

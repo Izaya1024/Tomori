@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const fs = require('node:fs')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
@@ -25,7 +26,7 @@ function mapPaths(value, base, encode, key = '') {
 
 function validate(key, data) {
   function check(ok) {
-    if (!ok) throw Error('Datos no válidos en ' + key + '.json')
+    if (!ok) throw Error(I18n.text('Datos no válidos en ') + key + '.json')
   }
   const object = (v) => v && typeof v === 'object' && !Array.isArray(v)
   const strings = (v) => Array.isArray(v) && v.every((s) => typeof s === 'string')
@@ -99,7 +100,7 @@ function recover(dir) {
   if (!fs.existsSync(file)) return
   const old = JSON.parse(fs.readFileSync(file, 'utf8'))
   if (!managed.every((k) => old[k] === null || typeof old[k] === 'string'))
-    throw Error('Migración incompleta. Revisa los respaldos de Tomori.')
+    throw Error(I18n.text('Migración incompleta. Revisa los respaldos de Tomori.'))
   for (const k of managed) {
     const target = path.join(dir, k)
     if (old[k] === null) fs.rmSync(target, { force: true })

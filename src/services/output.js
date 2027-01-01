@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const path = require('node:path')
 const fs = require('node:fs')
 
@@ -39,7 +40,8 @@ function publish(staging, target, format, session = {}) {
           for (const chapter of fs.readdirSync(from)) {
             const src = path.join(from, chapter)
             const dst = path.join(to, chapter)
-            if (fs.existsSync(dst)) throw Error('Carpeta de descartes repetida · ' + chapter)
+            if (fs.existsSync(dst))
+              throw Error(I18n.text('Carpeta de descartes repetida · ') + chapter)
             fs.renameSync(src, dst)
             moved.push({ source: src, dest: dst })
           }

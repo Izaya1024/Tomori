@@ -7,11 +7,25 @@ const viewer = $('viewer')
 
 function updateSummary() {
   const pending = groups.filter((g) => g.pending).reduce((n, g) => n + g.items.length, 0)
-  $('summary').textContent = skip.size + ' a papelera · ' + pending + ' por revisar'
+  const label = !config.credits
+    ? 'Detección automática desactivada'
+    : focused?.analyzed
+      ? 'Análisis automático completado'
+      : 'Sin análisis automático'
+  $('summary').textContent =
+    I18n.text(label) +
+    '\n' +
+    I18n.text('Páginas separadas') +
+    ' · ' +
+    skip.size +
+    '\n' +
+    I18n.text('Por revisar') +
+    ' · ' +
+    pending
   $('check').disabled = !groups.length
   $('check').textContent = groups.length
-    ? 'Revisar grupos (' + groups.length + ')'
-    : 'Sin coincidencias'
+    ? I18n.text('Revisar grupos (') + groups.length + ')'
+    : I18n.text('Sin coincidencias')
 }
 
 function openReview() {
@@ -42,22 +56,30 @@ async function enlarge(file) {
 
 function renderGroup() {
   const group = groups[current]
-  $('position').textContent = 'Grupo ' + (current + 1) + ' de ' + groups.length
-  $('reason').textContent = group.reason
+  $('position').textContent =
+    I18n.text('Grupo ') + (current + 1) + I18n.text(' de ') + groups.length
+  $('reason').textContent = /^(Referencia|Reference) · /.test(group.reason)
+    ? group.reason.replace(/^(Referencia|Reference) · /, I18n.text('Referencia · '))
+    : I18n.text(group.reason)
   $('prev').disabled = current === 0
   $('next').disabled = current === groups.length - 1
   $('undo').disabled = !historyStack.length
   const count = group.items.filter((item) => draft.has(item.file)).length
   const pending = groups.filter((g, i) => g.pending && !reviewed.has(i)).length
   $('hint').textContent =
-    count + ' de ' + group.items.length + ' a papelera · ' + pending + ' grupos pendientes'
+    count +
+    I18n.text(' de ') +
+    group.items.length +
+    I18n.text(' a papelera · ') +
+    pending +
+    I18n.text(' grupos pendientes')
   const panel = $('review')
   panel.replaceChildren()
   panel.scrollTop = 0
   for (const item of group.items) {
     const tile = el(panel, 'div')
     const preview = el(tile, 'button')
-    preview.title = 'Ampliar página'
+    preview.title = I18n.text('Ampliar página')
     thumb(preview, item.file)
     preview.onclick = () => enlarge(item.file)
     const label = el(tile, 'label')
@@ -65,7 +87,7 @@ function renderGroup() {
     box.type = 'checkbox'
     box.checked = draft.has(item.file)
     box.onchange = () => decide([item], box.checked, false)
-    el(label, 'span', 'Cap. ' + item.chapter + ' · ' + item.file.split(/[\\/]/).pop())
+    el(label, 'span', I18n.text('Cap. ') + item.chapter + ' · ' + item.file.split(/[\\/]/).pop())
   }
 }
 
@@ -155,7 +177,7 @@ dialog.onkeydown = (event) => {
 
 $('detect').onclick = () =>
   work(async () => {
-    if (!$('limit').checkValidity()) throw Error('Usa un valor entre 0 y 64.')
+    if (!$('limit').checkValidity()) throw Error(I18n.text('Usa un valor entre 0 y 64.'))
     const found = await api.detect(pages(series), +$('limit').value)
     if (!found) return
     const byReference = new Map()
@@ -164,7 +186,7 @@ $('detect').onclick = () =>
       const chapter = series.chapters.find((c) => c.pages.includes(file)).n
       byReference.get(ref).push({ file, chapter })
     }
-    if (!found.length) return 'Sin coincidencias con tus referencias.'
+    if (!found.length) return I18n.text('Sin coincidencias con tus referencias.')
     const files = new Set(found.map((item) => item.file))
     groups = groups
       .map((g) => ({ ...g, items: g.items.filter((i) => !files.has(i.file)) }))
@@ -174,5 +196,5 @@ $('detect').onclick = () =>
     }
     updateSummary()
     setTimeout(openReview, 0)
-    return found.length + ' coincidencias para revisar.'
+    return found.length + I18n.text(' coincidencias para revisar.')
   })

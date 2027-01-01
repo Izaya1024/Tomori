@@ -5,6 +5,10 @@ contextBridge.exposeInMainWorld('api', {
   ...Object.fromEntries(
     [
       'initial',
+      'translations',
+      'information',
+      'projectLink',
+      'copyInfo',
       'storageInfo',
       'openData',
       'manageData',

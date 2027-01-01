@@ -1,4 +1,4 @@
-const bookCount = (count) => (count === 1 ? '1 tomo' : count + ' tomos')
+const bookCount = (count) => (count === 1 ? I18n.text('1 tomo') : count + I18n.text(' tomos'))
 const chosenJobs = () => jobs.filter((j) => j.checked)
 function showCollection() {
   if (!jobs.length) return
@@ -11,7 +11,7 @@ function updateTotals() {
   $('selectAll').indeterminate = selectedJobs.length > 0 && selectedJobs.length < jobs.length
   $('totals').textContent =
     selectedJobs.length +
-    ' de ' +
+    I18n.text(' de ') +
     jobs.length +
     ' series · ' +
     bookCount(selectedJobs.reduce((n, j) => n + j.books.length, 0))
@@ -21,16 +21,16 @@ function updateTotals() {
     (preferences.destination === 'fixed'
       ? preferences.directory
       : preferences.destination === 'last'
-        ? 'Último destino'
-        : 'Elegir destino al exportar')
+        ? I18n.text('Último destino')
+        : I18n.text('Elegir destino al exportar'))
 }
 
 async function removeJob(j) {
   if (
     !(await ask(
-      '¿Quitar ' + j.series.name + ' de la sesión?',
-      'Se perderá la edición de esta serie. Los originales se conservan.',
-      'Quitar',
+      I18n.text('¿Quitar ') + j.series.name + I18n.text(' de la sesión?'),
+      I18n.text('Se perderá la edición de esta serie. Los originales se conservan.'),
+      I18n.text('Quitar'),
       true,
     ))
   )
@@ -85,7 +85,7 @@ function renderRows() {
       info,
       'small',
       j.series.chapters.length +
-        ' capítulos · ' +
+        I18n.text(' capítulos · ') +
         bookCount(j.books.length) +
         ' · ' +
         j.config.format,
@@ -95,21 +95,30 @@ function renderRows() {
       j.error ||
       (j.waiting
         ? j === analyzing
-          ? 'Analizando…'
-          : 'En espera'
+          ? I18n.text('Analizando…')
+          : I18n.text('En espera')
         : [
             Volumes.validate(j.books),
-            !j.analyzed ? 'Sin analizar' : '',
-            pending === 1 ? '1 grupo por revisar' : pending ? pending + ' grupos por revisar' : '',
+            !j.analyzed ? I18n.text('Sin analizar') : '',
+            pending === 1
+              ? I18n.text('1 grupo por revisar')
+              : pending
+                ? pending + I18n.text(' grupos por revisar')
+                : '',
             ...j.notes,
           ]
             .filter(Boolean)
             .join(' · '))
     if (status) el(info, 'em', status)
-    button(row, 'Editar', () => activate(j)).disabled = !!(j.waiting || j.error)
+    button(row, I18n.text('Editar'), () => activate(j)).disabled = !!(j.waiting || j.error)
     const actions = el(row, 'select')
-    actions.setAttribute('aria-label', 'Acciones de ' + j.series.name)
-    for (const text of ['•••', 'Abrir carpeta', j.analyzed ? 'Reanalizar' : 'Analizar', 'Quitar'])
+    actions.setAttribute('aria-label', I18n.text('Acciones de ') + j.series.name)
+    for (const text of [
+      '•••',
+      I18n.text('Abrir carpeta'),
+      j.analyzed ? I18n.text('Reanalizar') : I18n.text('Analizar'),
+      I18n.text('Quitar'),
+    ])
       el(actions, 'option', text)
     actions.disabled = j === analyzing
     actions.options[2].disabled = j.waiting
@@ -128,9 +137,9 @@ function renderRows() {
         action === 2 &&
         (!j.analyzed ||
           (await ask(
-            '¿Reanalizar los créditos?',
-            'Se reiniciará la revisión de ' + j.series.name + '.',
-            'Reanalizar',
+            I18n.text('¿Reanalizar los créditos?'),
+            I18n.text('Se reiniciará la revisión de ') + j.series.name + '.',
+            I18n.text('Reanalizar'),
           )))
       ) {
         if (focused === j) focused = null
@@ -167,13 +176,14 @@ function inspectJob(j) {
   const empty = j.books
     .flatMap((b) => b.chapters)
     .find((c) => c.pages.every((f) => j.skip.has(f) || trash.has(f)))
-  const error = Volumes.validate(j.books) || (empty && 'Capítulo vacío · ' + empty.n)
+  const error = Volumes.validate(j.books) || (empty && I18n.text('Capítulo vacío · ') + empty.n)
 
-  const notes = [...j.notes]
-  if (!j.analyzed) notes.push('Sin análisis automático')
+  const notes = j.notes.map((text) => ({ text }))
+  if (!j.analyzed) notes.push({ text: I18n.text('Sin análisis automático') })
   if (j.config.unassigned && Volumes.free(j.series.chapters, j.books).length)
-    notes.push('Se omitirán capítulos sin asignar')
-  if (j.groups.some((g) => g.pending)) notes.push('Se conservarán los créditos pendientes')
+    notes.push({ text: I18n.text('Se omitirán capítulos sin asignar') })
+  if (j.groups.some((g) => g.pending))
+    notes.push({ text: I18n.text('Se conservarán los créditos pendientes'), action: 'check' })
   if (
     copies.some(
       (g) =>
@@ -181,6 +191,6 @@ function inspectJob(j) {
         g.items.some((i) => g.book.decisions?.[i.file] === undefined),
     )
   )
-    notes.push('Hay duplicados por revisar')
+    notes.push({ text: I18n.text('Hay duplicados por revisar'), action: 'manage' })
   return { j, trash: [...trash], notes, error }
 }

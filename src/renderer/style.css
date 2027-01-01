@@ -1221,10 +1221,10 @@ header svg {
 #collapse[aria-expanded='false'] {
   color: var(--gold);
 }
-#hint {
+#welcomeHint {
   margin: 10px auto 0;
 }
-.welcome:has(#recent:not([hidden])) #hint {
+.welcome:has(#recent:not([hidden])) #welcomeHint {
   display: none;
 }
 #recent:not([hidden]) {
@@ -1356,7 +1356,7 @@ button:enabled:active {
   #recent strong {
     max-width: 165px;
   }
-  #hint {
+  #welcomeHint {
     margin-top: 5px;
   }
 }
@@ -1385,4 +1385,87 @@ button:enabled:active {
 }
 #prefNav {
   overflow: auto;
+}
+
+#summary {
+  white-space: pre-line;
+}
+.helpPanel details {
+  border-bottom: 1px solid #4d4976;
+  padding: 11px 0;
+}
+.helpPanel summary {
+  font-weight: 780;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.helpPanel summary::marker,
+.helpPanel details[open] > summary {
+  color: var(--gold);
+}
+.helpPanel p,
+.helpPanel small {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.infoRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+.infoRow strong {
+  color: var(--gold);
+  font-size: 14px;
+}
+.aboutBrand {
+  text-align: center;
+  margin-bottom: 16px;
+}
+.aboutBrand img {
+  width: min(220px, 75%);
+  display: block;
+  margin: 0 auto 13px;
+}
+.infoLink {
+  background: transparent;
+  color: var(--gold);
+  padding: 0 10px;
+  font-size: 14px;
+  margin: 2px;
+}
+#prefNav button {
+  min-height: 35px;
+  height: clamp(35px, 5vh, 44px);
+}
+#prefNav button:focus-visible {
+  outline-offset: -3px;
+}
+html[lang='en'] .range label {
+  min-width: 0;
+}
+
+#prefNav button {
+  padding-inline: 10px;
+}
+#prefNav button.current {
+  font-weight: 850;
+}
+.helpPanel > details[open] {
+  padding-bottom: 16px;
+}
+.helpPanel > details > button {
+  margin-block: 10px;
+}
+#summary {
+  line-height: 1.4;
+}
+@media (max-height: 740px) {
+  #prefNav {
+    padding-top: 6px;
+  }
+  #prefNav button {
+    margin: 2px 0;
+  }
 }

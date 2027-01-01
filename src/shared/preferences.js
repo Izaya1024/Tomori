@@ -1,3 +1,4 @@
+const preferenceText = (s) => (typeof module !== 'undefined' ? require('./i18n') : I18n).text(s)
 const Preferences = (() => {
   const formats = [
     'Tomo {numero}',
@@ -8,6 +9,8 @@ const Preferences = (() => {
     '{manga} - Tomo {numero:02}',
   ]
   const defaults = Object.freeze({
+    language: 'es',
+    nameLanguage: 'auto',
     alwaysReview: false,
     fullCheck: true,
     autoAnalyze: true,
@@ -49,7 +52,8 @@ const Preferences = (() => {
     const p = {}
     for (const [key, value] of Object.entries(defaults)) {
       p[key] = input?.[key] ?? value
-      if (typeof p[key] !== typeof value) throw Error('Preferencia no válida: ' + key)
+      if (typeof p[key] !== typeof value)
+        throw Error(preferenceText('Preferencia no válida: ') + key)
     }
     for (const [key, min, max] of [
       ['size', 1, 9999],
@@ -59,22 +63,29 @@ const Preferences = (() => {
       ['mode', 0, 3],
     ]) {
       if (!Number.isInteger(p[key]) || p[key] < min || p[key] > max)
-        throw Error('Revisa los valores numéricos.')
+        throw Error(preferenceText('Revisa los valores numéricos.'))
     }
     if (
+      !['es', 'en'].includes(p.language) ||
+      !['auto', 'es', 'en'].includes(p.nameLanguage) ||
       !['CBZ', 'CBR'].includes(p.format) ||
       !['ask', 'last', 'fixed'].includes(p.destination) ||
       !['ask', 'copy', 'replace'].includes(p.conflict)
     )
-      throw Error('Opción de exportación no válida.')
-    if (p.destination === 'fixed' && !p.directory) throw Error('Elige la carpeta de destino.')
+      throw Error(preferenceText('Opción de exportación no válida.'))
+    if (p.destination === 'fixed' && !p.directory)
+      throw Error(preferenceText('Elige la carpeta de destino.'))
     const name = title(p.pattern, 'Manga', 1, [{ n: '1' }, { n: '10' }])
     if (
       !/\{numero(?::0[1-4])?\}/.test(p.pattern) ||
       /[{}<>:"/\\|?*\p{Cc}]|[ .]$/u.test(name) ||
       name.length > 120
     )
-      throw Error('Incluye {numero} o {numero:02} y usa solo marcadores y caracteres válidos.')
+      throw Error(
+        preferenceText(
+          'Incluye {numero} o {numero:02} y usa solo marcadores y caracteres válidos.',
+        ),
+      )
     return p
   }
   return { defaults, formats, title, validate }

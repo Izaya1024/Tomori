@@ -39,14 +39,14 @@ function modeChanged() {
 function displayStorage() {
   if (!activeStorage) return
   modeNote.textContent = activeStorage.readOnly
-    ? 'Solo lectura. Los cambios se perderán al cerrar.'
+    ? I18n.text('Solo lectura. Los cambios se perderán al cerrar.')
     : activeStorage.temporary
-      ? 'Modo local temporal. El próximo inicio volverá a intentar el modo portable.'
+      ? I18n.text('Modo local temporal. El próximo inicio volverá a intentar el modo portable.')
       : modeChanged()
-        ? 'Guarda los cambios para elegir qué datos usar y reiniciar Tomori.'
+        ? I18n.text('Guarda los cambios para elegir qué datos usar y reiniciar Tomori.')
         : activeStorage.portable
-          ? 'Modo portable. Conserva Datos y portable.ini al actualizar.'
-          : 'Modo local. Cada usuario de Windows conserva sus propios datos.'
+          ? I18n.text('Modo portable. Conserva Datos y portable.ini al actualizar.')
+          : I18n.text('Modo local. Cada usuario de Windows conserva sus propios datos.')
 }
 storageChoice.onchange = displayStorage
 async function refreshStorage() {
@@ -55,13 +55,13 @@ async function refreshStorage() {
   storageChoice.value = activeStorage.portable ? 'portable' : 'local'
   storageChoice.disabled = activeStorage.readOnly || activeStorage.temporary
   restoreButton.disabled = activeStorage.readOnly
-  locationText.textContent = 'Ubicación actual · ' + activeStorage.dir
+  locationText.textContent = I18n.text('Ubicación actual · ') + activeStorage.dir
   backupStatus.textContent = ''
   displayStorage()
 }
 async function manageData(action, changes) {
   if (exporting || analyzing)
-    return notifyProblem('Espera a que termine el análisis o la exportación.')
+    return notifyProblem(I18n.text('Espera a que termine el análisis o la exportación.'))
   modal.inert = true
   try {
     backupStatus.textContent = ''
@@ -74,14 +74,16 @@ async function manageData(action, changes) {
     modal.inert = false
   }
 }
-api.storageInfo().then((info) => {
-  if (info.readOnly || info.temporary) {
-    const badge = el(
-      document.querySelector('footer'),
-      'small',
-      info.readOnly ? 'Solo lectura' : 'Local temporal',
-    )
-    badge.className = 'storageBadge'
-    $('status').before(badge)
-  }
-})
+function markStorage() {
+  api.storageInfo().then((info) => {
+    if (info.readOnly || info.temporary) {
+      const badge = el(
+        document.querySelector('footer'),
+        'small',
+        info.readOnly ? I18n.text('Solo lectura') : I18n.text('Local temporal'),
+      )
+      badge.className = 'storageBadge'
+      $('status').before(badge)
+    }
+  })
+}

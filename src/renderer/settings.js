@@ -4,7 +4,15 @@ const modal = $('preferences')
 const fields = {}
 let directory = ''
 const panels = {}
-for (const name of ['General', 'Tomos', 'Limpieza', 'Exportación', 'Almacenamiento']) {
+for (const name of [
+  'General',
+  'Tomos',
+  'Limpieza',
+  'Exportación',
+  'Almacenamiento',
+  'Ayuda',
+  'Acerca de',
+]) {
   const section = el($('prefBody'), 'div')
   const tabButton = button($('prefNav'), name, () => showPanel(name))
   panels[name] = { section, tabButton }
@@ -16,6 +24,8 @@ function showPanel(name) {
     tabButton.classList.toggle('current', name === key)
   }
   $('prefBody').scrollTop = 0
+  panels[name].tabButton.scrollIntoView({ block: 'nearest' })
+  if (name === 'Ayuda' || name === 'Acerca de') renderInfo(name)
 }
 function field(panel, key, label, options) {
   const parent = el(panels[panel].section, 'label')
@@ -29,6 +39,15 @@ function field(panel, key, label, options) {
   field.oninput = showValues
   return field
 }
+field('General', 'language', 'Idioma', [
+  ['es', 'Español'],
+  ['en', 'English'],
+])
+field('Tomos', 'nameLanguage', 'Idioma de los nombres', [
+  ['auto', 'Según la interfaz'],
+  ['es', 'Español'],
+  ['en', 'English'],
+])
 const general = {
   autoAnalyze: 'Analizar al abrir series',
   continueErrors: 'Continuar con la siguiente serie si falla una exportación',
@@ -85,14 +104,14 @@ const libraryInfo = el(panels.Limpieza.section, 'small')
 const clearMemory = button(panels.Limpieza.section, 'Borrar decisiones guardadas', async () => {
   if (
     await ask(
-      '¿Borrar las decisiones de créditos?',
-      'Se eliminarán las referencias aprendidas cuando guardes los cambios.',
-      'Borrar',
+      I18n.text('¿Borrar las decisiones de créditos?'),
+      I18n.text('Se eliminarán las referencias aprendidas cuando guardes los cambios.'),
+      I18n.text('Borrar'),
       true,
     )
   ) {
     clearMemory.dataset.reset = 'yes'
-    libraryInfo.textContent = 'Se borrarán al guardar los cambios.'
+    libraryInfo.textContent = I18n.text('Se borrarán al guardar los cambios.')
   }
 })
 field('Exportación', 'alwaysReview', 'Mostrar la revisión también cuando no haya avisos')
@@ -130,18 +149,33 @@ el(
   'El reemplazo conserva un respaldo de los tomos anteriores. Los archivos originales no se modifican.',
 )
 
+function previewPattern(value) {
+  return fields.template.value === 'custom' && !Preferences.formats.includes(value)
+    ? value
+    : I18n.pattern(value, {
+        language: fields.language.value,
+        nameLanguage: fields.nameLanguage.value,
+      })
+}
 function showValues() {
+  Preferences.formats.forEach(
+    (value, i) =>
+      (fields.template.options[i].text = Preferences.title(previewPattern(value), 'Manga', 1, [])),
+  )
   const custom = fields.template.value === 'custom'
   fields.pattern.parentElement.hidden = tokens.hidden = !custom
   const pattern = custom ? fields.pattern.value : fields.template.value
   example.textContent =
-    'Ejemplo · ' +
-    Preferences.title(pattern, 'Manga', fields.first.value, [{ n: 1 }, { n: fields.size.value }]) +
+    I18n.text('Ejemplo · ') +
+    Preferences.title(previewPattern(pattern), 'Manga', fields.first.value, [
+      { n: 1 },
+      { n: fields.size.value },
+    ]) +
     '.' +
     fields.format.value.toLowerCase()
   quality.value = fields.quality.value
   chooseDirectory.hidden = fields.destination.value !== 'fixed'
-  chooseDirectory.textContent = directory || 'Elegir carpeta'
+  chooseDirectory.textContent = directory || I18n.text('Elegir carpeta')
   fields.size.parentElement.hidden = fields.mode.value !== '0'
   fields.first.parentElement.hidden = ['1', '2'].includes(fields.mode.value)
 }
@@ -163,7 +197,10 @@ $('gear').onclick = async () => {
   modal.showModal()
   const data = await api.initial()
   libraryInfo.textContent =
-    data.references + ' referencias de crédito · ' + data.protected + ' huellas protegidas'
+    data.references +
+    I18n.text(' referencias de crédito · ') +
+    data.protected +
+    I18n.text(' huellas protegidas')
 }
 $('defaults').onclick = () => fillPreferences(Preferences.defaults)
 $('cancelPref').onclick = $('closePref').onclick = () => modal.close()
@@ -188,11 +225,16 @@ $('savePref').onclick = async () => {
       })
     preferences = await api.preferences(validated)
     if (clearMemory.dataset.reset) await api.clearLibrary()
+    applyLanguage()
     if (!series) applyDefaults(preferences)
     modal.close()
     if (activeStorage?.readOnly)
-      return say('Solo lectura. Las preferencias se aplicarán hasta cerrar Tomori.')
-    say(series ? 'Preferencias guardadas para las próximas series.' : 'Preferencias guardadas.')
+      return say(I18n.text('Solo lectura. Las preferencias se aplicarán hasta cerrar Tomori.'))
+    say(
+      series
+        ? I18n.text('Preferencias guardadas para las próximas series.')
+        : I18n.text('Preferencias guardadas.'),
+    )
   } catch (error) {
     $('prefError').textContent = readableError(error.message)
   }
@@ -212,9 +254,9 @@ $('resume').onclick = () => openSeries(true)
 $('discard').onclick = async () => {
   if (
     !(await ask(
-      '¿Descartar la última edición?',
-      'Los archivos originales se conservan.',
-      'Descartar',
+      I18n.text('¿Descartar la última edición?'),
+      I18n.text('Los archivos originales se conservan.'),
+      I18n.text('Descartar'),
       true,
     ))
   )
@@ -226,20 +268,24 @@ for (const key of ['folders', 'limit']) $(key).onchange = () => saveSession()
 $('collapse').addEventListener('click', () =>
   api.layout(document.querySelector('main').classList.contains('compact')),
 )
-api
-  .initial()
-  .then((data) => {
-    preferences = data.prefs
-    applyDefaults(preferences)
-    if (preferences.sidebar && data.compact) document.querySelector('main').classList.add('compact')
-    syncSidebar()
-    if (data.session) {
-      $('recent').hidden = false
-      $('recentName').textContent = data.session
-      $('recentName').title = data.session
-    }
-  })
-  .catch((error) => say(readableError(error.message)))
+function initializePreferences() {
+  return api
+    .initial()
+    .then((data) => {
+      preferences = data.prefs
+      applyLanguage()
+      applyDefaults(preferences)
+      if (preferences.sidebar && data.compact)
+        document.querySelector('main').classList.add('compact')
+      syncSidebar()
+      if (data.session) {
+        $('recent').hidden = false
+        $('recentName').textContent = data.session
+        $('recentName').title = data.session
+      }
+    })
+    .catch((error) => say(readableError(error.message)))
+}
 
 const editors = [modal, manager, dialog, $('actions')]
 const pendingEditors = new Set()

@@ -42,7 +42,9 @@ function saveSession() {
   const name = items[index].name + (items.length > 1 ? ' · ' + items.length + ' series' : '')
   return api
     .saveSession({ name, index, items })
-    .catch((error) => say('No se pudo guardar la sesión. ' + readableError(error.message)))
+    .catch((error) =>
+      say(I18n.text('No se pudo guardar la sesión. ') + readableError(error.message)),
+    )
 }
 
 function prepare({ series: s, state }, defaults) {
@@ -59,26 +61,31 @@ function prepare({ series: s, state }, defaults) {
         book.title = Preferences.title(cfg.pattern, s.name, book.number, book.chapters)
       }
     })
-  const notes = s.ignored.map((d) => 'Carpeta omitida: ' + d)
-  s.chapters.forEach(({ n }, i) => {
-    if (cfg.gaps && parseInt(n) > parseInt(s.chapters[i - 1]?.n) + 1)
-      notes.push('Salto del capítulo ' + s.chapters[i - 1].n + ' al ' + n)
-  })
-  const analyzed = state ? state.analyzed !== false : false
+  for (const book of volumes) localizeBook(book, cfg, s.name)
   return {
     series: s,
     config: cfg,
     books: volumes,
     active: state?.active ?? 0,
-    notes,
+    get notes() {
+      return seriesNotes(s, cfg)
+    },
     history: [],
     checked: state?.checked ?? true,
     groups: state?.reviews || [],
     skip: new Set(state?.skip),
     candidates: [],
-    analyzed,
-    waiting: analyzed || cfg.autoAnalyze,
+    analyzed: state ? state.analyzed !== false : false,
+    waiting: (state && state.analyzed !== false) || cfg.autoAnalyze,
   }
+}
+function seriesNotes(s, cfg) {
+  const notes = s.ignored.map((d) => I18n.text('Carpeta omitida: ') + d)
+  s.chapters.forEach(({ n }, i) => {
+    if (cfg.gaps && parseInt(n) > parseInt(s.chapters[i - 1]?.n) + 1)
+      notes.push(I18n.text('Salto del capítulo ') + s.chapters[i - 1].n + I18n.text(' al ') + n)
+  })
+  return notes
 }
 
 function activate(j) {
@@ -93,18 +100,28 @@ function activate(j) {
   applyDefaults(j.config)
   $('hero').hidden = true
   $('detect').disabled = false
+  renderIntro(j)
+  draw()
+}
+function renderIntro(j) {
   const intro = $('intro')
   intro.replaceChildren()
   el(intro, 'h1', series.name)
-  el(intro, 'p', series.chapters.length + ' capítulos　/　' + pages(series).length + ' páginas')
+  el(
+    intro,
+    'p',
+    series.chapters.length +
+      I18n.text(' capítulos　/　') +
+      pages(series).length +
+      I18n.text(' páginas'),
+  )
   el(intro, 'p', j.notes.join(' · ')).id = 'warning'
-  draw()
 }
 
 function refreshCollection() {
   $('switcher').hidden = !jobs.length
   $('seriesList').textContent = 'Series (' + jobs.length + ')'
-  $('open').textContent = jobs.length ? '＋ Añadir serie' : 'Abrir serie'
+  $('open').textContent = jobs.length ? I18n.text('＋ Añadir serie') : I18n.text('Abrir serie')
   $('nextSeries').hidden = $('backSeries').hidden = jobs.length < 2
   if (collection.open) renderRows()
 }
@@ -143,7 +160,9 @@ async function analyzeNext() {
 }
 
 api.analysis((a, b) => {
-  if (analyzing) $('queueNote').textContent = analyzing.series.name + ' · ' + a + ' / ' + b
+  if (analyzing)
+    $('queueNote').textContent =
+      I18n.text('Analizando…') + ' ' + analyzing.series.name + ' · ' + a + ' / ' + b
 })
 
 async function openSeries(resume = false, paths) {
@@ -154,15 +173,15 @@ async function openSeries(resume = false, paths) {
     if (!result.items.length)
       return result.errors?.length
         ? undefined
-        : notifyProblem('No se encontraron series con carpetas de capítulos.')
+        : notifyProblem(I18n.text('No se encontraron series con carpetas de capítulos.'))
     if (
       !resume &&
       !jobs.length &&
       !$('recent').hidden &&
       !(await ask(
-        '¿Reemplazar la sesión guardada?',
-        'Si abres otras carpetas perderás la edición anterior.',
-        'Reemplazar',
+        I18n.text('¿Reemplazar la sesión guardada?'),
+        I18n.text('Si abres otras carpetas perderás la edición anterior.'),
+        I18n.text('Reemplazar'),
         true,
       ))
     )
@@ -176,7 +195,7 @@ async function openSeries(resume = false, paths) {
       dirs.add(dir)
       fresh.push(prepare(item, defaults))
     }
-    if (!fresh.length) return say('Las series seleccionadas ya están abiertas.')
+    if (!fresh.length) return say(I18n.text('Las series seleccionadas ya están abiertas.'))
     jobs.push(...fresh)
     $('recent').hidden = true
     if (!focused) {
@@ -219,7 +238,14 @@ window.addEventListener('drop', (e) => {
   )
 })
 window.addEventListener('keydown', (e) => {
-  if (!e.ctrlKey || document.body.inert || document.querySelector('dialog[open]')) return
+  if (
+    e.defaultPrevented ||
+    e.target.matches('input,textarea,[contenteditable=true]') ||
+    !e.ctrlKey ||
+    document.body.inert ||
+    document.querySelector('dialog[open]')
+  )
+    return
   const key = e.key.toLowerCase()
   if (!['o', 'tab', 'e'].includes(key)) return
   e.preventDefault()

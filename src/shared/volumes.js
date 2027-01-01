@@ -1,9 +1,10 @@
+const volumeText = (s) => (typeof module !== 'undefined' ? require('./i18n') : I18n).text(s)
 const Volumes = {
   create(chapters, mode, size, first, name) {
     if (mode === 2) return [{ title: name, chapters: [...chapters] }]
     if (mode === 3) return [{ title: 'Tomo ' + first, chapters: [] }]
     const step = mode === 1 ? 1 : size
-    if (!Number.isInteger(step) || step < 1) throw Error('Cantidad no válida')
+    if (!Number.isInteger(step) || step < 1) throw Error(volumeText('Cantidad no válida'))
     const books = []
     for (let i = 0; i < chapters.length; i += step) {
       const title = mode === 1 ? 'Capítulo ' + chapters[i].n : 'Tomo ' + (first + books.length)
@@ -27,7 +28,8 @@ const Volumes = {
   },
 
   range(all, books, index, start, end) {
-    if (start < 0 || start > end || end >= all.length) throw Error('Intervalo no válido')
+    if (start < 0 || start > end || end >= all.length)
+      throw Error(volumeText('Intervalo no válido'))
     const book = books[index]
     const previous = books[index - 1]
     const next = books[index + 1]
@@ -48,20 +50,20 @@ const Volumes = {
         /[<>:"/\\|?*\p{Cc}]|[ .]$/u.test(title) ||
         /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)|^papelera(?: créditos)?$/i.test(title)
       ) {
-        return 'Nombre de tomo no válido: ' + title
+        return volumeText('Nombre de tomo no válido: ') + title
       }
       const key = title.toLowerCase()
-      if (titles.has(key)) return 'Nombre repetido: ' + title
+      if (titles.has(key)) return volumeText('Nombre repetido: ') + title
       titles.add(key)
       if (namesOnly) continue
-      if (!chapters.length) return title + ' está vacío.'
+      if (!chapters.length) return title + volumeText(' está vacío.')
       for (const chapter of chapters) {
-        if (!/^\d+(?:\.\d+)?$/.test(chapter.n)) return 'Número de capítulo no válido.'
-        if (assigned.has(chapter.n)) return 'Capítulo repetido: ' + chapter.n
+        if (!/^\d+(?:\.\d+)?$/.test(chapter.n)) return volumeText('Número de capítulo no válido.')
+        if (assigned.has(chapter.n)) return volumeText('Capítulo repetido: ') + chapter.n
         assigned.add(chapter.n)
       }
     }
-    return books.length ? '' : 'Añade un tomo para exportar.'
+    return books.length ? '' : volumeText('Añade un tomo para exportar.')
   },
 }
 if (typeof module !== 'undefined') module.exports = Volumes

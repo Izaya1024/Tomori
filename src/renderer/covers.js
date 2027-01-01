@@ -12,7 +12,10 @@ function refreshPlan() {
       g.items.some((i) => g.book.decisions?.[i.file] === undefined),
   )
   $('dupSummary').textContent =
-    plan.trash.size + ' a papelera · ' + reviews.length + ' grupos por revisar'
+    plan.trash.size +
+    I18n.text(' a papelera · ') +
+    reviews.length +
+    I18n.text(' grupos por revisar')
 }
 $('dedup').onchange = () => {
   if (series) draw()
@@ -40,9 +43,9 @@ $('applyCovers').onclick = async () => {
   if (
     Object.keys(imports).length &&
     !(await ask(
-      '¿Aplicar las portadas elegidas?',
-      'Los tomos pendientes conservarán su portada actual.',
-      'Aplicar',
+      I18n.text('¿Aplicar las portadas elegidas?'),
+      I18n.text('Los tomos pendientes conservarán su portada actual.'),
+      I18n.text('Aplicar'),
     ))
   )
     return
@@ -55,7 +58,7 @@ $('applyCovers').onclick = async () => {
 function previewTile(parent, file) {
   const tile = button(parent, '', () => enlarge(file))
   tile.className = 'previewTile'
-  tile.title = 'Ampliar'
+  tile.title = I18n.text('Ampliar')
   thumb(tile, file)
 }
 
@@ -96,11 +99,11 @@ $('import').onclick = async () => {
   }
   const pending = Object.keys(imports)
   $('coverStatus').textContent =
-    'Asignadas: ' +
+    I18n.text('Asignadas: ') +
     assigned +
     ' · ' +
     pending.length +
-    ' por elegir. Se vinculan por el número del tomo.'
+    I18n.text(' por elegir. Se vinculan por el número del tomo.')
   switchTab('byBook', Number(pending[0] || 0))
 }
 
@@ -123,8 +126,8 @@ function renderManager() {
       panel,
       'p',
       tab === 'byBook'
-        ? 'Crea un tomo para asignar portadas.'
-        : 'No hay coincidencias dentro de los tomos.',
+        ? I18n.text('Crea un tomo para asignar portadas.')
+        : I18n.text('No hay coincidencias dentro de los tomos.'),
     )
     return
   }
@@ -140,12 +143,13 @@ function renderManager() {
     if (file) thumb(item, file)
     const label = el(item, 'span', book.title)
     const description = entry.items
-      ? entry.items.length + (entry.identical ? ' copias idénticas' : ' imágenes similares')
+      ? entry.items.length +
+        (entry.identical ? I18n.text(' copias idénticas') : I18n.text(' imágenes similares'))
       : imports[i]
-        ? 'Elegir entre varias'
+        ? I18n.text('Elegir entre varias')
         : book.cover
-          ? 'Personalizada'
-          : 'Primera página'
+          ? I18n.text('Personalizada')
+          : I18n.text('Primera página')
     el(label, 'small', description)
   })
   nav.scrollTop = scroll
@@ -161,7 +165,9 @@ function renderBook(panel, book, view) {
   const index = position
   function assign(value) {
     if (skip.has(value))
-      return ($('coverStatus').textContent = 'Recupera la imagen en la revisión de créditos.')
+      return ($('coverStatus').textContent = I18n.text(
+        'Recupera la imagen en la revisión de créditos.',
+      ))
     book.cover = value
     delete imports[index]
     renderManager()
@@ -171,13 +177,13 @@ function renderBook(panel, book, view) {
   body.className = 'coverTools'
   if (file) previewTile(body, file)
   const tools = el(body, 'div')
-  button(tools, 'Elegir archivo', async () => {
+  button(tools, I18n.text('Elegir archivo'), async () => {
     const image = await api.cover()
     if (image) assign(image)
   })
   if (all.length)
-    button(tools, 'Elegir página', () => previewChapter(book, book.chapters[0], assign))
-  if (book.cover) button(tools, 'Usar primera página', () => assign(undefined))
+    button(tools, I18n.text('Elegir página'), () => previewChapter(book, book.chapters[0], assign))
+  if (book.cover) button(tools, I18n.text('Usar primera página'), () => assign(undefined))
   body.ondragover = (e) => {
     e.preventDefault()
     body.classList.add('over')
@@ -193,11 +199,11 @@ function renderBook(panel, book, view) {
       await api.thumb(path)
       assign(path)
     } catch {
-      $('coverStatus').textContent = 'Imagen no válida.'
+      $('coverStatus').textContent = I18n.text('Imagen no válida.')
     }
   }
   if (imports[index]) {
-    el(panel, 'h3', 'Elige una portada')
+    el(panel, 'h3', I18n.text('Elige una portada'))
     for (const path of imports[index]) {
       const option = button(panel, path.split(/[\\/]/).pop(), () => assign(path))
       thumb(option, path)
@@ -206,7 +212,7 @@ function renderBook(panel, book, view) {
   if (book.cover && !all.includes(book.cover)) {
     checkbox(
       panel,
-      'Sustituir todas las copias idénticas de portadas repetidas',
+      I18n.text('Sustituir todas las copias idénticas de portadas repetidas'),
       book.replace !== false,
       (value) => {
         book.replace = value
@@ -220,22 +226,26 @@ function renderBook(panel, book, view) {
   el(
     panel,
     'small',
-    'Arrastra una imagen aquí o importa una carpeta con archivos como 01.jpg, Tomo 2.png o Vol. 3.webp.',
+    I18n.text(
+      'Arrastra una imagen aquí o importa una carpeta con archivos como 01.jpg, Tomo 2.png o Vol. 3.webp.',
+    ),
   )
 }
 
 function renderDuplicates(panel, group) {
   const { book, items, best, discarded, covers } = group
   const checked = new Set(discarded.map((item) => item.file))
-  el(panel, 'h2', book.title + ' · ' + discarded.length + ' a papelera')
+  el(panel, 'h2', book.title + ' · ' + discarded.length + I18n.text(' a papelera'))
   el(
     panel,
     'small',
     group.automatic && !group.identical
-      ? 'Se quitan solo copias exactas. Compara las variantes antes de descartarlas.'
+      ? I18n.text('Se quitan solo copias exactas. Compara las variantes antes de descartarlas.')
       : group.automatic
-        ? 'Se quitan las copias idénticas. Puedes cambiar la selección.'
-        : 'Se conservan por defecto. Compara las imágenes antes de marcar las que quieras quitar.',
+        ? I18n.text('Se quitan las copias idénticas. Puedes cambiar la selección.')
+        : I18n.text(
+            'Se conservan por defecto. Compara las imágenes antes de marcar las que quieras quitar.',
+          ),
   )
   function decide(predicate) {
     for (const item of items)
@@ -245,12 +255,12 @@ function renderDuplicates(panel, group) {
   }
   const tools = el(panel, 'div')
   tools.className = 'bulk'
-  button(tools, 'Mantener todas', () => {
+  button(tools, I18n.text('Mantener todas'), () => {
     decide(() => false)
     renderManager()
   })
   if (covers)
-    button(tools, 'Enviar todas a papelera', () => {
+    button(tools, I18n.text('Enviar todas a papelera'), () => {
       decide(() => true)
       renderManager()
     })
@@ -259,27 +269,27 @@ function renderDuplicates(panel, group) {
   for (const item of items) {
     const tile = el(grid, 'div')
     previewTile(tile, item.file)
-    el(tile, 'strong', 'Cap. ' + item.chapter + ' · Pág. ' + (item.index + 1))
+    el(tile, 'strong', I18n.text('Cap. ') + item.chapter + I18n.text(' · Pág. ') + (item.index + 1))
     el(
       tile,
       'small',
       item.width +
         ' × ' +
         item.height +
-        (item === best && !group.identical ? ' · Mayor resolución' : ''),
+        (item === best && !group.identical ? I18n.text(' · Mayor resolución') : ''),
     )
     checkbox(
       tile,
-      item.file === book.cover ? 'Portada elegida' : 'Enviar a papelera',
+      item.file === book.cover ? I18n.text('Portada elegida') : I18n.text('Enviar a papelera'),
       checked.has(item.file),
       (value) => decide((i) => (i === item ? value : checked.has(i.file))),
     ).disabled = item.file === book.cover
-    button(tile, 'Conservar esta', () => {
+    button(tile, I18n.text('Conservar esta'), () => {
       decide((i) => i !== item)
       renderManager()
     })
     if (covers && (!book.cover || pages(book).includes(book.cover))) {
-      button(tile, 'Usar de portada', () => {
+      button(tile, I18n.text('Usar de portada'), () => {
         book.cover = item.file
         decide((i) => i !== item)
         renderManager()

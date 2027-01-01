@@ -17,18 +17,30 @@ function ask(title, text, action, destructive = false, information = false) {
 function readableError(problem) {
   const text = String(problem).replace(/Error invoking remote method '[^']+': (Error: )?/g, '')
   if (/\bENOENT\b/.test(text))
-    return 'No se encontró el archivo o la carpeta. Comprueba si se movió o cambió de nombre.'
+    return I18n.text(
+      'No se encontró el archivo o la carpeta. Comprueba si se movió o cambió de nombre.',
+    )
   if (/\b(EPERM|EACCES)\b/.test(text))
-    return 'Tomori no tiene acceso. Revisa los permisos de la carpeta o elige otra ubicación.'
+    return I18n.text(
+      'Tomori no tiene acceso. Revisa los permisos de la carpeta o elige otra ubicación.',
+    )
   if (/\b(EBUSY|ETXTBSY)\b/.test(text))
-    return 'El archivo está en uso. Ciérralo en la otra aplicación y vuelve a intentarlo.'
+    return I18n.text(
+      'El archivo está en uso. Ciérralo en la otra aplicación y vuelve a intentarlo.',
+    )
   if (/\bENOSPC\b/.test(text))
-    return 'El disco está lleno. Libera espacio o selecciona otra carpeta de destino.'
+    return I18n.text('El disco está lleno. Libera espacio o selecciona otra carpeta de destino.')
   return text
 }
 
 function notifyProblem(problem) {
-  return ask('No se pudo completar la operación', readableError(problem), 'Entendido', false, true)
+  return ask(
+    I18n.text('No se pudo completar la operación'),
+    readableError(problem),
+    I18n.text('Entendido'),
+    false,
+    true,
+  )
 }
 
 function syncSidebar() {

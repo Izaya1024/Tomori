@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const { ipcMain } = require('electron')
 const { pathToFileURL } = require('node:url')
 
@@ -12,7 +13,7 @@ function windowIpc(win, entry) {
         frame !== win.webContents.mainFrame ||
         frame.url !== origin
       ) {
-        throw Error('Solicitud ajena a la ventana de Tomori.')
+        throw Error(I18n.text('Solicitud ajena a la ventana de Tomori.'))
       }
       return handler(event, ...args)
     }

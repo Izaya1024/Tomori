@@ -35,7 +35,7 @@ async function importFolder(dir) {
   for (const f of await fs.readdir(dir, { withFileTypes: true })) {
     if (!f.isFile()) continue
     const match = f.name.match(
-      /^(?:tomo|vol(?:umen)?\.?)?\s*0*([1-9]\d*)\.(?:webp|jpe?g|png|avif|tiff?|gif)$/i,
+      /^(?:tomo|vol(?:umen|ume)?\.?)?\s*0*([1-9]\d*)\.(?:webp|jpe?g|png|avif|tiff?|gif)$/i,
     )
     if (match) (result[match[1]] ??= []).push(path.join(dir, f.name))
   }

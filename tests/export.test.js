@@ -71,6 +71,26 @@ test('Conversión, verificación y recuperación de tomos', async () => {
     for (const format of process.env.npm_lifecycle_event === 'test:rar'
       ? ['cbz', 'cbr']
       : ['cbz']) {
+      const lang = require('../src/shared/i18n')
+      lang.use('en')
+      try {
+        const english = await build(
+          root,
+          'English',
+          [{ title: 'Volume 1', chapters: [c], cover }],
+          [],
+          format,
+          progress,
+          { nameLanguage: 'en', keepFolders: true },
+        )
+        assert.ok(fs.existsSync(p.join(english, 'Volume 1', 'Chapter 182.1', '0000.jpg')))
+        if (format === 'cbz')
+          assert.ok(
+            fs.readFileSync(p.join(english, 'Volume 1.cbz')).includes('Chapter 182.1/0001.jpg'),
+          )
+      } finally {
+        lang.use('es')
+      }
       const dest = await build(
         root,
         'Test',

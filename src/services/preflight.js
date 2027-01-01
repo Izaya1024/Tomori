@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const fs = require('node:fs')
 const path = require('node:path')
 const sharp = require('sharp')
@@ -12,7 +13,13 @@ function gaps(chapter) {
     if (match && last && match[1] === last[1] && Number(match[2]) > Number(last[2]) + 1) {
       notes.push({
         chapter: chapter.n,
-        text: 'Capítulo ' + chapter.n + ' · Posible salto entre ' + last[0] + ' y ' + match[0],
+        text:
+          I18n.text('Capítulo ') +
+          chapter.n +
+          I18n.text(' · Posible salto entre ') +
+          last[0] +
+          I18n.text(' y ') +
+          match[0],
       })
     }
     last = match
@@ -53,13 +60,16 @@ async function preflight(books, skip, trash, config, signal, progress = () => {}
     estimates = [],
     missing = []
   if (config.format === 'CBR' && !fs.existsSync(rar))
-    errors.push('Se necesita WinRAR para exportar CBR.')
+    errors.push(I18n.text('Se necesita WinRAR para exportar CBR.'))
   const total = books.reduce((n, b) => n + b.chapters.reduce((m, c) => m + c.pages.length, 0), 0)
   let done = 0
   for (const book of books) {
     let cover = book.cover
     if (cover && !fs.existsSync(cover)) {
-      warnings.push({ text: book.title + ' · Falta la portada. Se usará la primera página.' })
+      warnings.push({
+        action: 'manage',
+        text: book.title + I18n.text(' · Falta la portada. Se usará la primera página.'),
+      })
       missing.push(book.title)
       cover = null
     }
@@ -103,7 +113,7 @@ async function preflight(books, skip, trash, config, signal, progress = () => {}
       } catch {
         errors.push(
           book.title +
-            ' · Imagen dañada o inaccesible · ' +
+            I18n.text(' · Imagen dañada o inaccesible · ') +
             path.basename(path.dirname(file)) +
             ' / ' +
             path.basename(file),
@@ -123,7 +133,8 @@ async function preflight(books, skip, trash, config, signal, progress = () => {}
         if (++done % 8 === 0 || done === total) progress(done, total)
       }
       if (!kept) {
-        if (!chapter.pages.includes(cover)) errors.push('Capítulo ' + chapter.n + ' vacío.')
+        if (!chapter.pages.includes(cover))
+          errors.push(I18n.text('Capítulo ') + chapter.n + I18n.text(' vacío.'))
         else if (chapter !== book.chapters[0]) await count(cover)
       }
     }

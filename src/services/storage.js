@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const fs = require('node:fs')
 const path = require('node:path')
 const prefs = require('../shared/preferences')
@@ -20,7 +21,7 @@ function storage(dir, { base, readOnly = false } = {}) {
         return normalize(validate(key, data))
       } catch (error) {
         if (error.code !== 'ENOENT') {
-          console.warn('No se pudo cargar ' + key, error.message)
+          console.warn(I18n.text('No se pudo cargar ') + key, error.message)
           issues.add(key)
         }
       }
@@ -60,7 +61,9 @@ function storage(dir, { base, readOnly = false } = {}) {
       if (issues.has(key) && !readOnly) preserve(key)
       if (value !== null) data[key] = value
       else if (issues.has(key))
-        throw Error('Revisa el archivo dañado ' + key + '.json antes de continuar.')
+        throw Error(
+          I18n.text('Revisa el archivo dañado ') + key + I18n.text('.json antes de continuar.'),
+        )
     }
     return data
   }
@@ -97,7 +100,7 @@ function restore(saved, series, dir) {
   const books = saved.books.map((book) => {
     const chapters = book.chapters
       .map((n) => {
-        if (!byNumber.has(n)) missing.push('Capítulo ' + n)
+        if (!byNumber.has(n)) missing.push(I18n.text('Capítulo ') + n)
         return byNumber.get(n)
       })
       .filter(Boolean)

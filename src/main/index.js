@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const { app, BrowserWindow, dialog, shell, screen, Notification } = require('electron')
 const path = require('node:path'),
   core = require('../services/core'),
@@ -17,6 +18,7 @@ else {
       const store = openProfile(profile)
       if (!store) return app.quit()
       const prefs = store.settings()
+      I18n.use(prefs.language)
       const layout = store.read('ventana', {}) || {}
       const bounds = { width: 1300, height: 840 }
       if (prefs.windowSize && Number.isInteger(layout.width) && Number.isInteger(layout.height)) {
@@ -58,6 +60,7 @@ else {
         },
       })
       const ipc = windowIpc(win, entry)
+      require('./information')(ipc, store)
       let busy = false
       let controller
       let closeAfterCancel = false
@@ -68,8 +71,8 @@ else {
       })
       ipc.handle('report', async (_, text) => {
         const { filePath } = await dialog.showSaveDialog(win, {
-          defaultPath: 'Informe Tomori.txt',
-          filters: [{ name: 'Texto', extensions: ['txt'] }],
+          defaultPath: I18n.text('Informe Tomori.txt'),
+          filters: [{ name: I18n.text('Texto'), extensions: ['txt'] }],
         })
         if (!filePath) return false
         await fs.promises.writeFile(filePath, text, 'utf8')
@@ -119,8 +122,8 @@ else {
           if (
             !store.settings().confirmClose ||
             dialog.showMessageBoxSync(win, {
-              message: '¿Cancelar la exportación y cerrar Tomori?',
-              buttons: ['Volver', 'Cancelar y cerrar'],
+              message: I18n.text('¿Cancelar la exportación y cerrar Tomori?'),
+              buttons: [I18n.text('Volver'), I18n.text('Cancelar y cerrar')],
             }) === 1
           ) {
             closeAfterCancel = true
@@ -134,9 +137,9 @@ else {
           store.settings().confirmClose &&
           dialog.showMessageBoxSync(win, {
             message: saveError
-              ? 'No se guardó la sesión. ¿Cerrar de todas formas?'
-              : 'Hay cambios sin aplicar. ¿Cerrar de todas formas?',
-            buttons: ['Volver', 'Cerrar'],
+              ? I18n.text('No se guardó la sesión. ¿Cerrar de todas formas?')
+              : I18n.text('Hay cambios sin aplicar. ¿Cerrar de todas formas?'),
+            buttons: [I18n.text('Volver'), I18n.text('Cerrar')],
           }) !== 1
         ) {
           event.preventDefault()
@@ -147,9 +150,9 @@ else {
         } catch (error) {
           if (
             dialog.showMessageBoxSync(win, {
-              message: 'No se pudo guardar la ventana. ¿Cerrar de todas formas?',
+              message: I18n.text('No se pudo guardar la ventana. ¿Cerrar de todas formas?'),
               detail: error.message,
-              buttons: ['Volver', 'Cerrar'],
+              buttons: [I18n.text('Volver'), I18n.text('Cerrar')],
             }) !== 1
           )
             event.preventDefault()
@@ -183,8 +186,9 @@ else {
             !fs.existsSync(values.directory) ||
             !fs.statSync(values.directory).isDirectory())
         )
-          throw Error('Carpeta no disponible.')
+          throw Error(I18n.text('Carpeta no disponible.'))
         store.write('preferencias', values)
+        I18n.use(values.language)
         return values
       })
       ipc.handle('clearLibrary', () => store.write('credits-v1', {}))
@@ -201,7 +205,7 @@ else {
       ipc.handle('discard', () => store.discard())
       ipc.handle('resume', async () => {
         const saved = store.session()
-        if (!saved) throw Error('No hay sesión guardada.')
+        if (!saved) throw Error(I18n.text('No hay sesión guardada.'))
         const items = []
         for (const entry of saved.items || [saved]) {
           const item = await recover(entry)
@@ -213,15 +217,17 @@ else {
       async function recover(saved) {
         let dir = saved.dir
         if (!fs.existsSync(dir))
-          dir = await pick(false, undefined, 'Localiza la carpeta de ' + saved.name)
+          dir = await pick(false, undefined, I18n.text('Localiza la carpeta de ') + saved.name)
         if (!dir) return
         const series = { ...core.scan(dir), dir }
         if (
           series.name !== saved.name &&
           dialog.showMessageBoxSync(win, {
             message:
-              'La carpeta tiene otro nombre. ¿Recuperar aquí la edición de ' + saved.name + '?',
-            buttons: ['Cancelar', 'Continuar'],
+              I18n.text('La carpeta tiene otro nombre. ¿Recuperar aquí la edición de ') +
+              saved.name +
+              '?',
+            buttons: [I18n.text('Cancelar'), I18n.text('Continuar')],
           }) !== 1
         )
           return
@@ -230,10 +236,10 @@ else {
           state.missing.length &&
           dialog.showMessageBoxSync(win, {
             message:
-              'Faltan elementos: ' +
+              I18n.text('Faltan elementos: ') +
               state.missing.slice(0, 6).join(', ') +
-              '. ¿Continuar sin ellos?',
-            buttons: ['Cancelar', 'Continuar'],
+              I18n.text('. ¿Continuar sin ellos?'),
+            buttons: [I18n.text('Cancelar'), I18n.text('Continuar')],
           }) !== 1
         )
           return
@@ -256,7 +262,7 @@ else {
         const data = readLibrary()
         for (const [key, value] of Object.entries(changes)) {
           if (!/^[a-f0-9]{64}$/.test(key) || typeof value !== 'boolean')
-            throw Error('Decisión no válida')
+            throw Error(I18n.text('Decisión no válida'))
           data[key] = value
         }
         store.write('credits-v1', data)
@@ -280,7 +286,7 @@ else {
                 properties: ['openFile'],
                 filters: [
                   {
-                    name: 'Portada',
+                    name: I18n.text('Portada'),
                     extensions: ['jpg', 'jpeg', 'webp', 'png', 'avif', 'gif', 'tif', 'tiff'],
                   },
                 ],
@@ -294,7 +300,7 @@ else {
         if (!paths)
           paths = (
             await dialog.showOpenDialog(win, {
-              title: 'Selecciona series o una carpeta que las contenga',
+              title: I18n.text('Selecciona series o una carpeta que las contenga'),
               properties: ['openDirectory', 'multiSelections'],
               defaultPath: store.settings().lastFolder ? last.source : undefined,
             })
@@ -341,13 +347,15 @@ else {
             : config.destination === 'last'
               ? last.output
               : null
-        return dir && fs.existsSync(dir) ? dir : pick(false, last.output, 'Destino de los tomos')
+        return dir && fs.existsSync(dir)
+          ? dir
+          : pick(false, last.output, I18n.text('Destino de los tomos'))
       })
       ipc.handle('build', async (_, series, books, skip, format, options) => {
         const config = Preferences.validate(options.preferences)
         const last = store.read('rutas', {})
         const dir = options.destination
-        if (!fs.statSync(dir).isDirectory()) throw Error('Destino no disponible.')
+        if (!fs.statSync(dir).isDirectory()) throw Error(I18n.text('Destino no disponible.'))
         store.write('rutas', { ...last, output: dir })
         if (
           options.resume &&
@@ -370,13 +378,15 @@ else {
             books.every((b) => !fs.existsSync(path.join(target, b.title + '.' + format)))
           if ((config.conflict === 'replace' || continuing) && safe) overwrite = true
           else {
-            const buttons = ['Cancelar', 'Crear copia numerada']
-            if (safe) buttons.push('Reemplazar con respaldo')
+            const buttons = [I18n.text('Cancelar'), I18n.text('Crear copia numerada')]
+            if (safe) buttons.push(I18n.text('Reemplazar con respaldo'))
             const choice = dialog.showMessageBoxSync(win, {
-              message: 'Ya existe ' + target,
+              message: I18n.text('Ya existe ') + target,
               detail: safe
-                ? 'Solo se reemplazan archivos de tomo con el mismo nombre. Se conserva un respaldo.'
-                : 'Se protegerá la carpeta de origen.',
+                ? I18n.text(
+                    'Solo se reemplazan archivos de tomo con el mismo nombre. Se conserva un respaldo.',
+                  )
+                : I18n.text('Se protegerá la carpeta de origen.'),
               buttons,
               cancelId: 0,
               defaultId: 1,
@@ -390,6 +400,7 @@ else {
         try {
           return await core.build(dir, series, books, skip, format, progress, {
             ...options,
+            nameLanguage: I18n.names(store.settings()),
             quality: config.quality,
             bin: config.trash,
             overwrite,
@@ -418,18 +429,20 @@ else {
       store.read('rutas', {})
       if (!smoke && store.issues.size) {
         dialog.showMessageBoxSync(win, {
-          message: 'No se pudieron cargar todos los datos.',
+          message: I18n.text('No se pudieron cargar todos los datos.'),
           detail:
-            'Se conservarán los archivos dañados y se usarán los valores recuperables. Revisa ' +
+            I18n.text(
+              'Se conservarán los archivos dañados y se usarán los valores recuperables. Revisa ',
+            ) +
             [...store.issues].join(', ') +
             '.',
-          buttons: ['Continuar'],
+          buttons: [I18n.text('Continuar')],
         })
       }
       await win.loadFile(entry)
     })
     .catch((error) => {
-      dialog.showErrorBox('No se pudo iniciar Tomori', error.message)
+      dialog.showErrorBox(I18n.text('No se pudo iniciar Tomori'), error.message)
       app.exit(1)
     })
 }

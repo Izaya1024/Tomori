@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const path = require('node:path')
 const fs = require('node:fs')
 const { keys, probe, atomic, replace } = require('./profile')
@@ -8,7 +9,7 @@ function locations(home, local) {
   const portable = path.join(home, 'Datos')
   const marker = path.join(home, 'portable.ini')
   if (path.resolve(local).toLowerCase() === portable.toLowerCase())
-    throw Error('Las dos ubicaciones de datos deben ser distintas.')
+    throw Error(I18n.text('Las dos ubicaciones de datos deben ser distintas.'))
   return { home, local, portable, marker }
 }
 
@@ -21,10 +22,10 @@ function destination(loc, portable) {
 }
 
 async function migrate(loc, source, version, useExisting = false, changes = {}) {
-  if (source.readOnly) throw Error('El almacenamiento es de solo lectura.')
+  if (source.readOnly) throw Error(I18n.text('El almacenamiento es de solo lectura.'))
   const portable = !source.base
   const { store, existing } = destination(loc, portable)
-  if (useExisting && !existing) throw Error('No se encontraron los datos seleccionados.')
+  if (useExisting && !existing) throw Error(I18n.text('No se encontraron los datos seleccionados.'))
   const data = source.snapshot()
   await automatic(source, version)
   if (useExisting) store.snapshot()

@@ -64,7 +64,7 @@
       <small id="summary">Análisis automático al abrir una serie.</small>
       <button id="check" disabled>Revisar grupos</button>
       <details>
-        <summary>Usar referencias propias</summary>
+        <summary>Referencias propias (opcional)</summary>
         <label>
           Tolerancia
           <input
@@ -116,7 +116,7 @@
           <h1>Arma tu primer tomo</h1>
           <p>Organiza los capítulos de Mihon, elige las portadas y prepara tus tomos para leer.</p>
           <button class="red" id="start">Elegir carpetas</button>
-          <small id="hint">También puedes arrastrar aquí las carpetas de tus mangas.</small>
+          <small id="welcomeHint">También puedes arrastrar aquí las carpetas de tus mangas.</small>
           <div id="recent" hidden>
             <strong id="recentName"></strong>
             <button id="resume">Continuar edición</button>
@@ -162,9 +162,8 @@
       <button id="undo">Deshacer</button>
     </div>
     <small>
-      Haz clic en una imagen para ampliarla. Las páginas marcadas se excluyen del tomo y se copian
-      en Papelera créditos al exportar. Los originales quedan intactos. Enter guarda las decisiones
-      y Esc cancela.
+      Haz clic en una imagen para ampliarla. Las páginas marcadas se excluyen del tomo. Los
+      originales se conservan. Enter guarda las decisiones y Esc cancela.
     </small>
     <p id="error"></p>
   </dialog>
@@ -280,6 +279,7 @@
     <strong>Suelta tus mangas aquí</strong>
     <span>Se añadirán a las series abiertas.</span>
   </div>
+  <script src="../shared/i18n.js"></script>
   <script src="../shared/preferences.js"></script>
   <script src="../shared/cover-plan.js"></script>
   <script src="../shared/volumes.js"></script>
@@ -293,4 +293,5 @@
   <script src="session.js"></script>
   <script src="queue.js"></script>
   <script src="export.js"></script>
+  <script src="help.js"></script>
 </html>

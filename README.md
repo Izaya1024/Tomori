@@ -93,6 +93,14 @@ Si la unidad no permite escribir, el inicio ofrece usar el perfil local por esta
 
 La carpeta Respaldos de cada perfil conserva los tres últimos ZIP automáticos. Los respaldos manuales se gestionan por separado.
 
+## Idioma, ayuda y diagnóstico
+
+En Preferencias → General elige Español o English y guarda para cambiar el idioma sin reiniciar. En Tomos → Idioma de los nombres puedes usar el idioma de la interfaz o fijar español o inglés para los nombres predeterminados de los tomos y las carpetas de capítulos. Se respetan las plantillas personalizadas y los nombres editados. Los archivos ya exportados se mantienen intactos.
+
+F1 abre la ayuda local, los atajos y la información del sistema. Ctrl + , abre Preferencias y Ctrl + B alterna el panel lateral. En el editor usa Ctrl + N para crear un tomo, F2 para renombrarlo, Ctrl + A para seleccionar los capítulos y Esc para desmarcarlos. En el visor, Inicio y Fin van a los extremos del capítulo y Ctrl + flecha izquierda o derecha cambia de capítulo dentro del tomo.
+
+El diagnóstico se copia solo cuando lo solicitas. Incluye versión, plataforma, arquitectura, modo de almacenamiento, idioma y compatibilidad con formatos. No contiene rutas, nombres de usuario ni títulos de series. La detección de créditos se ejecuta al abrir una serie si están activos el análisis de apertura y la detección automática. Las referencias propias son opcionales.
+
 ## Identidad visual
 
 El símbolo de Tomori reúne las hojas de un libro abierto y un farol de papel. El logo horizontal está en `assets/icons/tomori.svg` y se usa sobre índigo oscuro (#1F1E39). El farol combina coral (#F56B48) y crema (#FFF0D8). La versión monocromática usa el color del texto cuando se inserta en línea.

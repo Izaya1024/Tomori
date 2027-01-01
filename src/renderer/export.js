@@ -4,9 +4,9 @@ const results = $('results'),
 const sumField = (rows, key) => rows.reduce((n, row) => n + row[key], 0)
 const sizeText = (n) =>
   n >= 1073741824
-    ? (n / 1073741824).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' GB'
+    ? (n / 1073741824).toLocaleString(I18n.locale, { maximumFractionDigits: 1 }) + ' GB'
     : n >= 1048576
-      ? (n / 1048576).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' MB'
+      ? (n / 1048576).toLocaleString(I18n.locale, { maximumFractionDigits: 1 }) + ' MB'
       : Math.ceil(n / 1024) + ' KB'
 let stopRequested = false
 let running
@@ -21,11 +21,11 @@ function showStep(title, subtitle = '') {
 function allowCancel() {
   $('meter').hidden = false
   $('meter').removeAttribute('value')
-  button(controls, 'Minimizar', () => api.minimize())
-  const stop = button(controls, 'Cancelar', () => {
+  button(controls, I18n.text('Minimizar'), () => api.minimize())
+  const stop = button(controls, I18n.text('Cancelar'), () => {
     stopRequested = true
     stop.disabled = true
-    stop.textContent = 'Cancelando…'
+    stop.textContent = I18n.text('Cancelando…')
     api.cancel()
   })
 }
@@ -42,17 +42,19 @@ api.progress((done, total) => {
   $('meter').value = done
   const elapsed = Math.floor((Date.now() - start) / 1000)
   $('estimate').textContent =
-    (counts.length ? 'Tomo ' + (index + 1) + ' de ' + counts.length + ' · ' : '') +
+    (counts.length
+      ? I18n.text('Tomo ') + (index + 1) + I18n.text(' de ') + counts.length + ' · '
+      : '') +
     done +
     ' / ' +
     total +
-    ' páginas · ' +
+    I18n.text(' páginas · ') +
     elapsed +
     ' s' +
     (done === total && counts.length
-      ? ' · Verificando…'
+      ? I18n.text(' · Verificando…')
       : done && elapsed
-        ? ' · Quedan aprox. ' + Math.ceil((elapsed * (total - done)) / done) + ' s'
+        ? I18n.text(' · Quedan aprox. ') + Math.ceil((elapsed * (total - done)) / done) + ' s'
         : '')
 })
 
@@ -71,14 +73,15 @@ async function checkTasks(selection, root, pending) {
       volumes,
       prior,
       errors: [],
-      warnings: notes.map((text) => ({ text })),
+      warnings: notes,
       estimates: [],
     }
     tasks.push(task)
     if (j.error || error) task.errors.push(j.error || error)
-    for (const name of j.series.empty || []) task.errors.push('Capítulo sin imágenes · ' + name)
+    for (const name of j.series.empty || [])
+      task.errors.push(I18n.text('Capítulo sin imágenes · ') + name)
     if (task.errors.length) continue
-    $('operation').textContent = 'Revisando · ' + j.series.name
+    $('operation').textContent = I18n.text('Revisando · ') + j.series.name
     running = { counts: [], start: Date.now() }
     try {
       const check = await api.preflight(volumes, [...j.skip], trash, j.config)
@@ -91,7 +94,11 @@ async function checkTasks(selection, root, pending) {
       let used = reserved
       for (const row of check.estimates) {
         if (used + row.bin + 2 * row.bytes > available) {
-          task.errors.push('Espacio insuficiente para ' + row.title + ' según la estimación.')
+          task.errors.push(
+            I18n.text('Espacio insuficiente para ') +
+              row.title +
+              I18n.text(' según la estimación.'),
+          )
           break
         }
         used += row.bin + row.bytes * (j.config.folders ? 2 : 1)
@@ -109,15 +116,15 @@ function reviewTasks(tasks, available) {
   const ready = tasks.filter((t) => !t.errors.length)
   const rows = ready.flatMap((t) => t.estimates)
   showStep(
-    'Revisar exportación',
+    I18n.text('Revisar exportación'),
     bookCount(rows.length) +
       ' · ' +
       sumField(rows, 'pages') +
-      ' páginas · ' +
+      I18n.text(' páginas · ') +
       sizeText(sumField(rows, 'bytes')) +
-      ' estimados · ' +
+      I18n.text(' estimados · ') +
       sizeText(available) +
-      ' libres',
+      I18n.text(' libres'),
   )
   return new Promise((resolve) => {
     function finish(ok) {
@@ -125,7 +132,7 @@ function reviewTasks(tasks, available) {
         if (exporting) e.preventDefault()
       }
       if (!ok) {
-        say('Revisión finalizada.')
+        say(I18n.text('Revisión finalizada.'))
         transfer.close()
       }
       resolve(ok)
@@ -141,18 +148,22 @@ function reviewTasks(tasks, available) {
       for (const row of estimates) {
         const line = el(panel, 'div')
         line.className = 'checkLine'
-        el(line, 'span', row.title + ' · ' + row.chapters + ' cap. · ' + row.pages + ' pág.')
+        el(
+          line,
+          'span',
+          row.title + ' · ' + row.chapters + I18n.text(' cap. · ') + row.pages + I18n.text(' pág.'),
+        )
         el(line, 'span', '≈ ' + sizeText(row.bytes))
       }
       for (const error of errors)
-        el(panel, 'p', 'No se exportará · ' + error).className = 'checkError'
-      if (!errors.length && !warnings.length) el(panel, 'small', 'Sin incidencias')
-      for (const { text, chapter } of warnings) {
+        el(panel, 'p', I18n.text('No se exportará · ') + error).className = 'checkError'
+      if (!errors.length && !warnings.length) el(panel, 'small', I18n.text('Sin incidencias'))
+      for (const { text, chapter, action } of warnings) {
         const line = el(panel, 'div')
         line.className = 'checkLine checkWarning'
         el(line, 'span', text)
         if (!j.error)
-          button(line, 'Revisar', () => {
+          button(line, I18n.text('Revisar'), () => {
             finish(false)
             activate(j)
             if (chapter) {
@@ -163,16 +174,17 @@ function reviewTasks(tasks, available) {
                 book,
                 book.chapters.find((c) => c.n === chapter),
               )
-            } else if (text.includes('créditos')) $('check').click()
-            else if (/duplicados|portada/.test(text)) $('manage').click()
+            } else if (action) $(action).click()
           })
       }
     }
-    button(controls, 'Volver', () => finish(false))
+    button(controls, I18n.text('Volver'), () => finish(false))
     if (ready.length)
       button(
         controls,
-        ready.length === tasks.length ? 'Exportar tomos' : 'Exportar solo las válidas',
+        ready.length === tasks.length
+          ? I18n.text('Exportar tomos')
+          : I18n.text('Exportar solo las válidas'),
         () => finish(true),
       ).className = 'red'
   })
@@ -183,7 +195,7 @@ async function executeTasks(tasks, root) {
     used = new Set(),
     entries = []
   const start = Date.now()
-  showStep('Exportando tomos')
+  showStep(I18n.text('Exportando tomos'))
   allowCancel()
   for (const [i, task] of tasks.entries()) {
     const { j, volumes, trash, errors, prior, estimates } = task
@@ -191,11 +203,11 @@ async function executeTasks(tasks, root) {
     let out = prior?.out
     let completed = [],
       issue = errors.join(' · ')
-    if (!issue && stopRequested) issue = 'Sin procesar'
+    if (!issue && stopRequested) issue = I18n.text('Sin procesar')
     if (!issue) {
       $('operation').textContent = i + 1 + ' / ' + tasks.length + ' · ' + name
       $('meter').removeAttribute('value')
-      $('estimate').textContent = 'Preparando tomos…'
+      $('estimate').textContent = I18n.text('Preparando tomos…')
       running = { counts: volumes.map((b) => pages(b).length), start: Date.now() }
       try {
         const result = await api.build(name, volumes, [...j.skip], j.config.format.toLowerCase(), {
@@ -207,7 +219,7 @@ async function executeTasks(tasks, root) {
           copy: used.has(name.toLowerCase()),
         })
         if (!result) {
-          issue = 'Cancelada'
+          issue = I18n.text('Cancelada')
           stopRequested = true
         } else {
           completed = result.completed
@@ -237,20 +249,22 @@ async function executeTasks(tasks, root) {
 function summary({ retry, entries, seconds }, batch, root) {
   const stats = entries.flatMap((e) => e.stats),
     done = entries.flatMap((e) => e.completed)
-  const title = retry.size ? 'Exportación incompleta' : 'Exportación completada'
+  const title = retry.size
+    ? I18n.text('Exportación incompleta')
+    : I18n.text('Exportación completada')
   const message =
     bookCount(done.length) +
     ' · ' +
     sumField(stats, 'chapters') +
-    ' capítulos · ' +
+    I18n.text(' capítulos · ') +
     sumField(done, 'pages') +
-    ' páginas · ' +
+    I18n.text(' páginas · ') +
     sizeText(sumField(done, 'bytes')) +
     ' · ' +
     seconds +
     ' s'
   showStep(title, message)
-  const lines = [title, new Date().toLocaleString('es-CL'), message]
+  const lines = [title, new Date().toLocaleString(I18n.locale), message]
   for (const entry of entries) {
     const { name, format, out, issue, completed } = entry
     const block = el(results, 'div')
@@ -268,45 +282,46 @@ function summary({ retry, entries, seconds }, batch, root) {
     el(line, 'strong', label)
     lines.push('', label)
     if (out) {
-      button(line, 'Abrir', () => api.reveal(out))
+      button(line, I18n.text('Abrir'), () => api.reveal(out))
       lines.push(out)
     }
     for (const book of completed)
-      lines.push(book.title + ' · ' + book.pages + ' páginas · ' + sizeText(book.bytes))
+      lines.push(book.title + ' · ' + book.pages + I18n.text(' páginas · ') + sizeText(book.bytes))
     if (issue) {
       el(block, 'p', issue).className = 'checkError'
       lines.push(issue)
     }
   }
   const totals =
-    'Imágenes convertidas · ' +
+    I18n.text('Imágenes convertidas · ') +
     sumField(stats, 'converted') +
-    '   /   Créditos separados · ' +
+    I18n.text('   /   Créditos separados · ') +
     sumField(stats, 'credits') +
-    '   /   Duplicados excluidos · ' +
+    I18n.text('   /   Duplicados excluidos · ') +
     sumField(stats, 'duplicates')
   const level = done.length
-    ? 'Verificación ' +
-      (preferences.fullCheck ? 'completa' : 'básica') +
-      ' superada · ' +
-      bookCount(done.length)
-    : 'Sin tomos verificados'
+    ? I18n.text(
+        preferences.fullCheck
+          ? 'Verificación completa superada · '
+          : 'Verificación básica superada · ',
+      ) + bookCount(done.length)
+    : I18n.text('Sin tomos verificados')
   el(results, 'p', totals)
   el(results, 'small', level)
   lines.push('', totals, level)
-  const save = button(controls, 'Guardar informe', async () => {
+  const save = button(controls, I18n.text('Guardar informe'), async () => {
     try {
-      if (await api.report(lines.join('\r\n'))) save.textContent = 'Informe guardado'
+      if (await api.report(lines.join('\r\n'))) save.textContent = I18n.text('Informe guardado')
     } catch (error) {
       notifyProblem(error.message)
     }
   })
   if (retry.size)
-    button(controls, 'Reintentar pendientes', () => {
+    button(controls, I18n.text('Reintentar pendientes'), () => {
       transfer.close()
       exportJobs([...retry.keys()], batch, retry, root)
     })
-  button(controls, 'Finalizar', () => transfer.close()).className = 'red'
+  button(controls, I18n.text('Finalizar'), () => transfer.close()).className = 'red'
   say(message)
   const folder = done.length ? (batch ? root : entries[0].out) : null
   api.finish(folder, title + ' · ' + bookCount(done.length))
@@ -324,12 +339,12 @@ async function exportJobs(selection, batch, pending, destination) {
     if (!root) return
     if (batch) outputRoot = root
     updateTotals()
-    showStep('Revisando páginas')
+    showStep(I18n.text('Revisando páginas'))
     transfer.showModal()
     allowCancel()
     const { tasks, available } = await checkTasks(selection, root, pending)
     if (stopRequested) {
-      say('Revisión cancelada.')
+      say(I18n.text('Revisión cancelada.'))
       return transfer.close()
     }
     if (preferences.alwaysReview || tasks.some((t) => t.errors.length || t.warnings.length)) {

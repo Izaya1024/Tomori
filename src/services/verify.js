@@ -1,3 +1,4 @@
+const I18n = require('../shared/i18n')
 const fs = require('node:fs')
 const path = require('node:path')
 const { crc32 } = require('node:zlib')
@@ -8,7 +9,9 @@ const rar = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'WinRAR',
 
 function checkNames(actual, expected) {
   if (actual.length !== expected.length || actual.some((name, i) => name !== expected[i])) {
-    throw Error('La estructura o el orden de las páginas del tomo no coincide con lo previsto.')
+    throw Error(
+      I18n.text('La estructura o el orden de las páginas del tomo no coincide con lo previsto.'),
+    )
   }
 }
 
@@ -35,7 +38,7 @@ async function verify(file, dir, files, full = true, signal) {
             sourceCrc = crc32(chunk, sourceCrc)
         }
         if (!original || crc !== sourceCrc || crc !== entry.crc32)
-          throw Error('Página dañada en el CBZ · ' + entry.fileName)
+          throw Error(I18n.text('Página dañada en el CBZ · ') + entry.fileName)
       }
     } finally {
       archive.close()
@@ -56,7 +59,7 @@ async function verify(file, dir, files, full = true, signal) {
       signal?.throwIfAborted()
       const jpg = sharp(image, { failOn: 'warning' })
       if ((await jpg.metadata()).format !== 'jpeg')
-        throw Error('JPEG no válido · ' + path.basename(image))
+        throw Error(I18n.text('JPEG no válido · ') + path.basename(image))
       await jpg.resize(1, 1).raw().toBuffer()
     }
   }

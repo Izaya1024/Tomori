@@ -6,7 +6,11 @@ const historyEdits = []
 const free = () => Volumes.free(series.chapters, books)
 const mode = () => $('mode').selectedIndex
 const summaryText = () =>
-  series.chapters.length - free().length + ' de ' + series.chapters.length + ' capítulos asignados'
+  series.chapters.length -
+  free().length +
+  I18n.text(' de ') +
+  series.chapters.length +
+  I18n.text(' capítulos asignados')
 const removed = (file) => skip.has(file) || plan.trash.has(file)
 const visiblePages = (book) => pages(book).filter((file) => !removed(file))
 const button = (parent, text, handler) => {
@@ -45,14 +49,16 @@ for (const id of ['mode', 'size', 'first'])
   $(id).onchange = async () => {
     if (!['size', 'first'].every((key) => $(key).value && $(key).checkValidity())) {
       restoreSettings(previous)
-      return say('Usa números enteros entre 1 y 9999.')
+      return say(I18n.text('Usa números enteros entre 1 y 9999.'))
     }
     if (
       series &&
       !(await ask(
-        '¿Reorganizar los tomos?',
-        'Se reemplazarán la distribución y las portadas elegidas. Puedes deshacer el cambio con Ctrl + Z.',
-        'Reorganizar',
+        I18n.text('¿Reorganizar los tomos?'),
+        I18n.text(
+          'Se reemplazarán la distribución y las portadas elegidas. Puedes deshacer el cambio con Ctrl + Z.',
+        ),
+        I18n.text('Reorganizar'),
       ))
     )
       return restoreSettings(previous)
@@ -121,7 +127,7 @@ function addBook(chapters = [], index = books.length) {
       (b) =>
         b.number === n ||
         b.title.toLowerCase() ===
-          Preferences.title(config.pattern, series.name, n, chapters).toLowerCase(),
+          Preferences.title(outputPattern(config.pattern), series.name, n, chapters).toLowerCase(),
     )
   )
     n++
@@ -147,8 +153,7 @@ function moveSelectionTo(index) {
 
 function draw() {
   for (const book of books) {
-    if (book.number && !book.renamed)
-      book.title = Preferences.title(config.pattern, series.name, book.number, book.chapters)
+    localizeBook(book, config, series.name)
   }
   refreshPlan()
   const available = free()
@@ -158,7 +163,7 @@ function draw() {
   const list = $('list')
   const scroll = list.scrollTop
   list.replaceChildren()
-  const entries = [...books, { title: 'Sin asignar', chapters: available }]
+  const entries = [...books, { title: I18n.text('Sin asignar'), chapters: available }]
   entries.forEach((book, i) => {
     const index = i === books.length ? -1 : i
     if (index < 0 && !available.length && !dragging) return
@@ -194,16 +199,17 @@ function draw() {
       el(
         info,
         'span',
-        'Cap. ' + (numbers.length <= 2 ? numbers.join(', ') : numbers[0] + ' – ' + numbers.at(-1)),
+        I18n.text('Cap. ') +
+          (numbers.length <= 2 ? numbers.join(', ') : numbers[0] + ' – ' + numbers.at(-1)),
       )
     }
     el(
       info,
       'small',
       chapters.length +
-        ' cap. · ' +
+        I18n.text(' cap. · ') +
         (files.length + Number(!!book.cover && !files.includes(book.cover))) +
-        ' pág.',
+        I18n.text(' pág.'),
     )
     if (index >= 0) {
       const menu = button(row, '•••', (e) => {
@@ -211,7 +217,7 @@ function draw() {
         choose(index)
         actions()
       })
-      menu.title = 'Editar ' + book.title
+      menu.title = I18n.text('Editar ') + book.title
     }
   })
   list.scrollTop = scroll
@@ -220,9 +226,11 @@ function draw() {
   const empty = books.flatMap((b) => b.chapters).find((c) => c.pages.every(removed))
   const error =
     Volumes.validate(books) ||
-    (empty ? 'El capítulo ' + empty.n + ' quedó vacío. Revisa los créditos.' : '')
+    (empty
+      ? I18n.text('El capítulo ') + empty.n + I18n.text(' quedó vacío. Revisa los créditos.')
+      : '')
   $('export').disabled = Boolean(error)
-  $('export').textContent = 'Exportar ' + books.length + ' ' + $('format').value
+  $('export').textContent = I18n.text('Exportar ') + books.length + ' ' + $('format').value
   say(error || summaryText())
   saveSession()
 }
@@ -234,7 +242,7 @@ function renderEditor(book) {
   title.className = 'line'
   el(title, 'h2', book.title)
   if (active >= 0) {
-    button(title, '✎', actions).title = 'Editar nombre y opciones'
+    button(title, '✎', actions).title = I18n.text('Editar nombre y opciones (F2)')
     const cover = el(panel, 'div')
     cover.className = 'cover'
     const file = book.cover || visiblePages(book)[0]
@@ -243,10 +251,10 @@ function renderEditor(book) {
       cover.querySelector('img').onclick = () => enlarge(file)
     }
     const tools = el(cover, 'div')
-    el(tools, 'strong', 'Portada')
-    el(tools, 'small', book.cover ? 'Personalizada' : 'Primera página')
-    button(tools, 'Elegir portada', async () => setCover(await api.cover()))
-    if (book.cover) button(tools, 'Restablecer', () => edit(() => delete book.cover))
+    el(tools, 'strong', I18n.text('Portada'))
+    el(tools, 'small', book.cover ? I18n.text('Personalizada') : I18n.text('Primera página'))
+    button(tools, I18n.text('Elegir portada'), async () => setCover(await api.cover()))
+    if (book.cover) button(tools, I18n.text('Restablecer'), () => edit(() => delete book.cover))
     cover.ondragover = (e) => {
       if (!dragging && hasCoverImage(e)) {
         e.preventDefault()
@@ -265,22 +273,22 @@ function renderEditor(book) {
     }
     const range = el(panel, 'div')
     range.className = 'range'
-    const limits = ['Desde', 'Hasta'].map((label, k) => {
+    const limits = [I18n.text('Desde'), I18n.text('Hasta')].map((label, k) => {
       const sel = el(el(range, 'label', label), 'select')
-      sel.add(new Option('Elegir', ''))
+      sel.add(new Option(I18n.text('Elegir'), ''))
       series.chapters.forEach((c, i) => sel.add(new Option(c.n, i)))
       const item = k ? book.chapters.at(-1) : book.chapters[0]
       sel.value = item ? series.chapters.indexOf(item) : ''
       sel.onchange = () => {
         if (limits.some((input) => input.value === '')) return
         const [a, b] = limits.map((input) => Number(input.value))
-        if (a > b) return say('El capítulo inicial debe ser anterior o igual al final.')
+        if (a > b) return say(I18n.text('El capítulo inicial debe ser anterior o igual al final.'))
         edit(() => Volumes.range(series.chapters, books, active, a, b))
       }
       return sel
     })
   }
-  el(panel, 'h3', active < 0 ? 'Disponibles' : 'Capítulos incluidos')
+  el(panel, 'h3', active < 0 ? I18n.text('Disponibles') : I18n.text('Capítulos incluidos'))
   const chips = el(panel, 'div')
   chips.className = 'chips'
   const refresh = () => {
@@ -288,7 +296,9 @@ function renderEditor(book) {
       node.setAttribute('aria-pressed', selected.has(book.chapters[i])),
     )
     $('transfer').hidden = !selected.size
-    $('add').textContent = selected.size ? '＋ Crear con selección' : '＋ Añadir tomo'
+    $('add').textContent = selected.size
+      ? I18n.text('＋ Crear con selección')
+      : I18n.text('＋ Añadir tomo')
   }
   book.chapters.forEach((chapter, i) => {
     const chip = button(chips, chapter.n, (e) => {
@@ -327,11 +337,11 @@ function renderEditor(book) {
   })
   const transfer = el(panel, 'select')
   transfer.id = 'transfer'
-  transfer.add(new Option('Mover selección a…', ''))
+  transfer.add(new Option(I18n.text('Mover selección a…'), ''))
   books.forEach((b, i) => {
     if (i !== active) transfer.add(new Option(b.title, i))
   })
-  if (active >= 0) transfer.add(new Option('Sin asignar', -1))
+  if (active >= 0) transfer.add(new Option(I18n.text('Sin asignar'), -1))
   transfer.onchange = () => {
     if (transfer.value) moveSelectionTo(Number(transfer.value))
   }
@@ -339,7 +349,9 @@ function renderEditor(book) {
   el(
     panel,
     'small',
-    'Doble clic para ver las páginas. Arrastra capítulos a otro tomo o selecciónalos con Ctrl o Mayús.',
+    I18n.text(
+      'Doble clic para ver las páginas. Arrastra capítulos a otro tomo o selecciónalos con Ctrl o Mayús.',
+    ),
   )
 }
 
@@ -374,24 +386,26 @@ function actions() {
     const split = el(commands, 'select')
     book.chapters
       .slice(1)
-      .forEach((c, i) => split.add(new Option('Desde el capítulo ' + c.n, i + 1)))
-    command('Dividir tomo', () => addBook(book.chapters.slice(Number(split.value)), active + 1))
+      .forEach((c, i) => split.add(new Option(I18n.text('Desde el capítulo ') + c.n, i + 1)))
+    command(I18n.text('Dividir tomo'), () =>
+      addBook(book.chapters.slice(Number(split.value)), active + 1),
+    )
   }
   if (active < books.length - 1) {
-    command('Fusionar con el siguiente', () => {
+    command(I18n.text('Fusionar con el siguiente'), () => {
       const next = books.splice(active + 1, 1)[0]
       Volumes.move(series.chapters, books, next.chapters, book)
     })
   }
   for (const offset of [-1, 1]) {
     if (books[active + offset])
-      command(offset < 0 ? 'Subir tomo' : 'Bajar tomo', () => {
+      command(offset < 0 ? I18n.text('Subir tomo') : I18n.text('Bajar tomo'), () => {
         books.splice(active, 1)
         active += offset
         books.splice(active, 0, book)
       })
   }
-  command('Eliminar tomo y liberar capítulos', () => {
+  command(I18n.text('Eliminar tomo y liberar capítulos'), () => {
     books.splice(active, 1)
     active = Math.min(active, books.length - 1)
   })
@@ -403,12 +417,13 @@ function actions() {
 async function setCover(file, target = books[active]) {
   if (!file) return
   const book = target
-  if (skip.has(file)) return say('Primero recupera esa página desde la revisión de créditos.')
+  if (skip.has(file))
+    return say(I18n.text('Primero recupera esa página desde la revisión de créditos.'))
   try {
     await api.thumb(file)
     if (books.includes(book)) edit(() => (book.cover = file))
   } catch {
-    say('No se pudo abrir la imagen de portada.')
+    say(I18n.text('No se pudo abrir la imagen de portada.'))
   }
 }
 
@@ -417,7 +432,7 @@ let previewId = 0
 function previewChapter(book, chapter, chooseCover) {
   const selector = $('chapter')
   selector.replaceChildren()
-  book.chapters.forEach((c, i) => selector.add(new Option('Capítulo ' + c.n, i)))
+  book.chapters.forEach((c, i) => selector.add(new Option(I18n.text('Capítulo ') + c.n, i)))
   selector.value = book.chapters.indexOf(chapter)
   const slider = $('slider')
   async function display(index) {
@@ -427,13 +442,13 @@ function previewChapter(book, chapter, chooseCover) {
     const file = current.pages[index]
     const id = ++previewId
     $('pageInfo').textContent =
-      index + 1 + ' / ' + current.pages.length + (removed(file) ? ' · En papelera' : '')
+      index + 1 + ' / ' + current.pages.length + (removed(file) ? I18n.text(' · En papelera') : '')
     $('before').disabled = index === 0
     $('after').disabled = index === current.pages.length - 1
     $('useCover').hidden = !chooseCover && active < 0
     $('useCover').disabled = true
     $('page').hidden = true
-    $('page').alt = 'Cargando…'
+    $('page').alt = I18n.text('Cargando…')
     try {
       const url = await api.zoom(file)
       if (id !== previewId) return
@@ -446,7 +461,7 @@ function previewChapter(book, chapter, chooseCover) {
         else edit(() => (book.cover = file))
       }
     } catch {
-      if (id === previewId) $('pageInfo').textContent = 'No se pudo abrir la página.'
+      if (id === previewId) $('pageInfo').textContent = I18n.text('No se pudo abrir la página.')
     }
   }
   selector.onchange = () => display(0)
@@ -460,7 +475,21 @@ function previewChapter(book, chapter, chooseCover) {
       !['ArrowLeft', 'ArrowRight'].includes(e.key)
     )
       return
+    if (['Home', 'End'].includes(e.key)) {
+      e.preventDefault()
+      display(e.key === 'Home' ? 0 : book.chapters[selector.selectedIndex].pages.length - 1)
+      return
+    }
     if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if (e.ctrlKey) {
+        e.preventDefault()
+        const next = selector.selectedIndex + (e.key === 'ArrowLeft' ? -1 : 1)
+        if (book.chapters[next]) {
+          selector.selectedIndex = next
+          display(0)
+        }
+        return
+      }
       e.preventDefault()
       $(e.key === 'ArrowLeft' ? 'before' : 'after').click()
     }
