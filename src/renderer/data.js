@@ -75,7 +75,7 @@ async function manageData(action, changes) {
   }
 }
 function markStorage() {
-  api.storageInfo().then((info) => {
+  return api.storageInfo().then((info) => {
     if (info.readOnly || info.temporary) {
       const badge = el(
         document.querySelector('footer'),

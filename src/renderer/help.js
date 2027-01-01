@@ -269,11 +269,11 @@ for (const [id, label] of Object.entries({
 }))
   $(id).title = label
 registerLabels()
-api
+const rendererReady = api
   .translations()
   .then((data) => {
     I18n.install(data)
     return initializePreferences()
   })
   .then(markStorage)
-  .catch((err) => say(readableError(err.message)))
+rendererReady.catch((err) => say(readableError(err.message)))

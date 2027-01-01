@@ -11,21 +11,26 @@
     "lint": "eslint src/main src/shared src/services tests scripts && node scripts/lint-renderer.js",
     "format": "prettier --write src tests scripts eslint.config.js",
     "format:check": "prettier --check src tests scripts eslint.config.js",
-    "check": "npm run lint && npm run format:check && npm test",
+    "check": "npm run lint && npm run format:check && npm test && npm run check:docs",
     "prepackage": "node scripts/check-output.js",
     "package": "node scripts/package.js",
-    "release": "npm run check && node scripts/release.js"
+    "release": "npm run check && node scripts/release.js",
+    "check:docs": "node scripts/check-docs.js",
+    "check:package": "node scripts/check-package.js"
   },
   "keywords": [],
   "author": "Izaya1024",
   "type": "commonjs",
   "devDependencies": {
+    "@electron/asar": "^4.3.4",
     "@electron/packager": "^20.3.1",
     "@eslint/js": "^10.0.1",
     "electron": "^45.8.3",
     "eslint": "^10.17.0",
     "globals": "^16.5.0",
-    "prettier": "^3.10.3"
+    "marked": "^17.0.6",
+    "prettier": "^3.10.3",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",

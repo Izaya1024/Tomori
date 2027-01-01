@@ -401,6 +401,12 @@ else {
       if (process.argv.includes('--smoke-test')) {
         const timer = setTimeout(() => app.exit(2), 12000)
         win.webContents.once('did-finish-load', async () => {
+          try {
+            await win.webContents.executeJavaScript('rendererReady.then(() => true)')
+          } catch (error) {
+            console.error(error)
+            return app.exit(1)
+          }
           const ok = await win.webContents.executeJavaScript(
             "typeof draw==='function' && typeof exportJobs==='function' && !!window.api && !!document.getElementById('open').onclick && Array.from(document.querySelectorAll('img[src]')).every(img=>img.naturalWidth>0)",
           )
