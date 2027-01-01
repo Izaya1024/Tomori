@@ -1,67 +1,150 @@
 <h1 align="center"><img src="docs/brand/header-es.png" width="100%" alt="Tomori — Tus mangas, organizados en tomos."></h1>
-<p align="center">Arma tomos CBZ y CBR para tu lector a partir de capítulos de Mihon.</p>
+
 <p align="center">
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> ·
-  <a href="https://github.com/Izaya1024/Tomori/releases">Versiones</a> ·
+  <strong>Español</strong> · <a href="README.en.md" lang="en">English</a>
+</p>
+<p align="center">
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/github/v/release/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=F56B48&amp;label=versi%C3%B3n" alt="Última versión"></a>
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/badge/Windows-Windows%20x64-5C3E71?style=flat&amp;labelColor=1F1E39&amp;color=5C3E71&amp;label=plataforma" alt="Windows x64"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=3C335E&amp;label=licencia" alt="Licencia MIT"></a>
+  <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=descargas" alt="Descargas de los archivos de todas las versiones"></a>
+</p>
+
+<p align="center">Convierte capítulos de Mihon en tomos CBZ y CBR para tu lector electrónico.</p>
+<p align="center">
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-es.svg" width="256" alt="Descargar Tomori para Windows x64"></a><br>
+  Windows x64 · Versión portable
+</p>
+<p align="center">
+  <a href="docs/guia.md">Guía de uso</a> ·
+  <a href="CHANGELOG.md">Historial de cambios</a> ·
   <a href="https://github.com/Izaya1024/Tomori/issues">Reportar un problema</a>
 </p>
 
-![Editor con 24 capítulos distribuidos en tres tomos](docs/screenshots/editor-es.png)
+## Por qué nació Tomori
 
-Tomori funciona en **Windows x64**. Procesa las imágenes en tu equipo y conserva las carpetas originales. Puedes trabajar con varias series y retomar la sesión donde la dejaste.
+Para leer en un Nabuk Aurora los capítulos descargados desde Mihon, tenía que convertir las imágenes WebP, limpiar las carpetas con varios scripts y comprimir cada tomo a mano. Creé Tomori para hacer todo ese trabajo en una sola ventana y poder revisar qué páginas acabarían en el lector.
 
-## Tu primer tomo
+![El editor distribuye 24 capítulos de El último tren de verano en tres tomos de ocho capítulos.](docs/screenshots/editor-es.png)
 
-Si tienes la versión empaquetada, extrae la carpeta completa y abre `Tomori.exe`. Para CBZ ya tienes todo lo necesario. Para CBR necesitas WinRAR con `Rar.exe` en la ruta estándar de Archivos de programa.
+## Qué puedes hacer
 
-1. Abre la carpeta de la serie con una subcarpeta por capítulo.
-2. Elige cuántos capítulos tendrá cada tomo. Ajusta los límites o arrastra capítulos entre tomos. Haz doble clic en un capítulo para leer sus páginas.
-3. Revisa los créditos agrupados por similitud. El análisis automático funciona sin referencias propias y conserva las páginas dudosas por defecto.
-4. Elige una página o importa una portada. Revisa las copias repetidas antes de exportar.
-5. Selecciona CBZ o CBR y elige un destino fuera de la serie. Comprueba el resumen y confirma la exportación.
+| Tarea | En Tomori |
+| --- | --- |
+| Organizar tomos | Agrupa por cantidad, ajusta los límites o arrastra capítulos entre tomos. También puedes exportar por capítulo o como serie completa. |
+| Leer antes de exportar | Haz doble clic en un capítulo para recorrer sus páginas y elegir una como portada. |
+| Revisar créditos | El análisis automático agrupa posibles créditos por similitud. Las páginas dudosas se conservan por defecto. Puedes añadir referencias propias. |
+| Gestionar portadas y duplicados | Importa una imagen o una carpeta de portadas. Revisa las copias idénticas y las variantes parecidas por separado. |
+| Preparar varias series | Mantén varias series abiertas, exporta una selección y recupera la sesión al volver. |
+| Verificar la salida | Revisa avisos, páginas y espacio estimado antes de exportar. Tomori comprueba los archivos generados. |
+| Personalizar la aplicación | Elige español o inglés, configura los nombres de salida y guarda tus preferencias en el equipo o junto al programa. |
 
 <details>
-<summary>Ver gestión de portadas y revisión de exportación</summary>
+<summary><strong>Ver el recorrido en cinco capturas</strong></summary>
 
-![Gestión de portadas](docs/screenshots/covers-es.png)
-
-![Revisión de exportación](docs/screenshots/review-es.png)
+**Selecciona las series que quieres exportar.**\n\n![Selecciona las series que quieres exportar.](docs/screenshots/series-es.png)\n\n**Recorre las páginas de un capítulo antes de decidir qué conservar.**\n\n![Recorre las páginas de un capítulo antes de decidir qué conservar.](docs/screenshots/preview-es.png)\n\n**Revisa las coincidencias de créditos en grupo o página por página.**\n\n![Revisa las coincidencias de créditos en grupo o página por página.](docs/screenshots/credits-es.png)\n\n**Elige una portada para cada tomo o importa una carpeta completa.**\n\n![Elige una portada para cada tomo o importa una carpeta completa.](docs/screenshots/covers-es.png)\n\n**Comprueba el tamaño estimado y los avisos antes de confirmar.**\n\n![Comprueba el tamaño estimado y los avisos antes de confirmar.](docs/screenshots/review-es.png)
 
 </details>
 
-## Dentro de un tomo
+<img src="docs/brand/rail.svg" width="100%" alt="">
 
-Tomori copia los JPEG y convierte WebP, PNG y otros formatos compatibles a JPEG sin redimensionarlos. Omite XML y `.nomedia`. La portada elegida abre el primer capítulo.
+## Tu primer tomo
+
+Necesitas **Windows x64**. Tomori se probó en Windows 11. La compatibilidad con Windows 10 sigue pendiente de confirmación. Para CBZ basta con el ZIP de Tomori. Para CBR también necesitas WinRAR con `Rar.exe` en su ubicación predeterminada de Archivos de programa.
+
+1. Descarga el ZIP de Windows de la [última versión](https://github.com/Izaya1024/Tomori/releases/latest), por ejemplo, `Tomori-1.0.0-Windows-x64.zip`. Extrae toda la carpeta y abre `Tomori.exe`.
+2. Abre la carpeta de la serie, con una subcarpeta por capítulo.
+3. Elige cuántos capítulos incluir por tomo y ajusta los cortes. Por ejemplo, para separar el primer tomo después del capítulo 7, cambia **Hasta** a 7.
+4. Revisa los créditos, los duplicados y la portada de cada tomo. Una ilustración repetida puede parecer un crédito.
+5. Selecciona CBZ o CBR, elige un destino fuera de la serie y confirma el resumen. Pulsa **F1** para abrir la ayuda.
+
+> El ejecutable se distribuye sin firma digital. Windows puede mostrar una advertencia al abrirlo. Puedes comparar el SHA-256 del ZIP con el archivo `SHA256SUMS.txt` de la misma versión.
+
+### Imágenes y carpetas
+
+Tomori copia los JPEG originales y convierte **WebP, PNG, GIF, TIFF y AVIF** compatibles a JPEG sin cambiar la resolución. En imágenes animadas o multipágina utiliza la primera imagen. Excluye XML y `.nomedia` de la exportación. También puedes guardar las carpetas JPG junto a los tomos.
+
+<details>
+<summary><strong>Comparar la carpeta de Mihon con el CBZ exportado</strong></summary>
+
+En este ejemplo se importa una portada externa. Tomori la coloca al principio del primer capítulo como `0000.jpg`. Si eliges una página del tomo, Tomori la mueve al inicio de la copia exportada.
+
+**Antes**
+
+```text
+El último tren de verano/
+├── Capítulo 1 - El andén/
+│   ├── 001.webp
+│   ├── 002.webp
+│   ├── ComicInfo.xml
+│   └── .nomedia
+└── Capítulo 2 - La partida/
+    ├── 001.png
+    └── 002.jpg
+```
+
+**Después**
 
 ```text
 Tomo 1.cbz
 ├── Capítulo 1/
 │   ├── 0000.jpg
-│   └── 0001.jpg
+│   ├── 0001.jpg
+│   └── 0002.jpg
 └── Capítulo 2/
-    └── 0001.jpg
+    ├── 0001.jpg
+    └── 0002.jpg
 ```
 
-Pulsa **F1** para abrir la ayuda. En Preferencias → Almacenamiento puedes guardar la sesión junto a Tomori para llevarla en una unidad externa. Los respaldos contienen rutas personales sin cifrar.
+</details>
 
-[Guía completa](docs/guia.md) · [Historial de cambios](CHANGELOG.md)
+## Privacidad
 
-## Desarrollo
+Tomori procesa tus imágenes en el equipo, sin conexión ni cuenta, y conserva los originales. Los respaldos de configuración incluyen rutas personales sin cifrar. Evita adjuntarlos a informes públicos.
 
-Desde la raíz del proyecto en Windows con Node.js 26 y npm
+<img src="docs/brand/rail.svg" width="100%" alt="">
+
+## Tecnologías
+
+| Tecnología | Función |
+| --- | --- |
+| Electron | Ventanas de escritorio y comunicación entre la interfaz y el proceso principal mediante IPC. |
+| JavaScript y Node.js | Organización de capítulos, acceso al sistema de archivos y persistencia de la sesión. |
+| HTML y CSS | Editor de tomos, visor de páginas y diálogos de revisión. |
+| Sharp | Lectura de imágenes, generación de miniaturas y conversión a JPEG. |
+| yazl y yauzl | Creación y verificación de los archivos ZIP que forman los CBZ. |
+| WinRAR | Creación y comprobación de CBR mediante `Rar.exe`. |
+| ESLint, Prettier y `node:test` | Análisis estático, control de formato y pruebas automatizadas. |
+
+### Arquitectura
+
+`src/main` gestiona las ventanas y las solicitudes de `src/renderer` a través del puente IPC. Los módulos de `src/services` analizan imágenes, verifican archivos y guardan datos. Las reglas compartidas están en `src/shared` y las traducciones en `src/locales`.
+
+<details>
+<summary><strong>Desarrollo, pruebas y distribución</strong></summary>
+
+Desde la raíz del proyecto, con Node.js 26 y npm en Windows x64, instala las dependencias y ejecuta Tomori.
 
 ```sh
 npm ci
-npm run check
 npm start
 ```
 
-Para probar CBR con WinRAR usa `npm run test:rar`. Para generar la carpeta completa en `dist/Tomori-win32-x64`, ejecuta `npm run package`.
+| Comando | Resultado |
+| --- | --- |
+| `npm run check` | Ejecuta ESLint, comprueba el formato y corre las pruebas. |
+| `npm run test:rar` | Incluye las pruebas de CBR con WinRAR instalado. |
+| `npm run package` | Genera la aplicación en `dist/Tomori-win32-x64`. |
+| `npm run release` | Valida el proyecto y prepara el ZIP y `SHA256SUMS.txt` en `dist/<version>/`. |
+
+La preparación de la distribución se detiene si la carpeta de versión ya existe. La publicación en GitHub es manual.
+
+[Informe de validación de la versión 1.0.0](docs/validacion-1.0.0.md) · [Notas de publicación](docs/v1.0.0.md)
+
+</details>
 
 ## Licencia
 
-[MIT](LICENSE) © 2026–2027 Izaya1024. Electron, Sharp, yazl, yauzl y Nunito conservan sus propias licencias. Consulta las atribuciones en la ayuda de Tomori.
+[MIT](LICENSE) © 2026–2027 [Izaya1024](https://github.com/Izaya1024). Consulta las licencias de terceros en la ayuda de Tomori. [Nunito · SIL OFL 1.1](docs/brand/LICENSE-Nunito.txt)
 
-## Distribución
-
-En Windows x64, ejecuta `npm run release` para comprobar el proyecto y generar el ZIP y `SHA256SUMS.txt` en `dist/<versión>/`. Si la carpeta ya existe, el proceso se detiene. La publicación es manual. Consulta las [notas bilingües de la versión 1.0.0](docs/v1.0.0.md).
+<img src="docs/brand/sunset.svg" width="100%" alt="">

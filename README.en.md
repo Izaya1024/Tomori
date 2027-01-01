@@ -1,67 +1,150 @@
 <h1 align="center"><img src="docs/brand/header-en.png" width="100%" alt="Tomori — Your manga, organized into volumes."></h1>
+
+<p align="center">
+  <a href="README.md" lang="es">Español</a> · <strong>English</strong>
+</p>
+<p align="center">
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/github/v/release/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=F56B48&amp;label=release" alt="Latest release"></a>
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/badge/Windows-Windows%20x64-5C3E71?style=flat&amp;labelColor=1F1E39&amp;color=5C3E71&amp;label=platform" alt="Windows x64"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=3C335E&amp;label=license" alt="MIT license"></a>
+  <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=downloads" alt="Asset downloads across all releases"></a>
+</p>
+
 <p align="center">Turn Mihon chapters into CBZ and CBR volumes for your e-reader.</p>
 <p align="center">
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> ·
-  <a href="https://github.com/Izaya1024/Tomori/releases">Releases</a> ·
+  <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-en.svg" width="256" alt="Download Tomori for Windows x64"></a><br>
+  Windows x64 · Portable build
+</p>
+<p align="center">
+  <a href="docs/guia.md">User guide (Spanish)</a> ·
+  <a href="CHANGELOG.md">Changelog (Spanish)</a> ·
   <a href="https://github.com/Izaya1024/Tomori/issues">Report an issue</a>
 </p>
 
-![Editor showing 24 chapters grouped into three volumes](docs/screenshots/editor-en.png)
+## Why Tomori exists
 
-Tomori runs on **Windows x64**. It processes images locally and leaves the source folders intact. Work on multiple series and pick up where you left off.
+Getting chapters from Mihon onto my Nabuk Aurora meant converting WebP images, running several cleanup scripts and packing each volume by hand. I built Tomori to bring those steps into one window and see exactly which pages would end up on my e-reader.
 
-## Your first volume
+![The editor groups 24 chapters of El último tren de verano into three eight-chapter volumes.](docs/screenshots/editor-en.png)
 
-If you have the packaged build, extract the entire folder and open `Tomori.exe`. CBZ works out of the box. CBR requires WinRAR with `Rar.exe` in its default Program Files location.
+## What you can do
 
-1. Open a series folder containing one subfolder per chapter.
-2. Set the number of chapters per volume. Adjust boundaries or drag chapters between volumes. Double-click a chapter to preview its pages.
-3. Review similar credit pages together. Automatic detection works without reference images and keeps uncertain matches by default.
-4. Pick a page or import a cover. Review duplicates before exporting.
-5. Choose CBZ or CBR and a destination outside the series folder. Review the summary and confirm the export.
+| Task | In Tomori |
+| --- | --- |
+| Organize volumes | Group chapters by count, adjust boundaries or drag chapters between volumes. You can also export individual chapters or the whole series. |
+| Preview pages | Double-click a chapter to read through its pages and pick one as a cover. |
+| Review credits | Automatic detection groups likely credit pages by similarity. Uncertain matches stay in the manga by default. You can add your own references. |
+| Manage covers and duplicates | Import a single cover or a folder of covers. Review identical copies separately from similar images. |
+| Work across series | Open multiple series, export a selection and resume your session later. |
+| Verify your output | Check warnings, page counts and estimated space before exporting. Tomori verifies the resulting archives. |
+| Customize your setup | Choose English or Spanish, set file naming patterns and store preferences locally or alongside the app. |
 
 <details>
-<summary>See cover management and export review</summary>
+<summary><strong>See the workflow in five screenshots</strong></summary>
 
-![Cover management](docs/screenshots/covers-en.png)
-
-![Export review](docs/screenshots/review-en.png)
+**Select the series to export.**\n\n![Select the series to export.](docs/screenshots/series-en.png)\n\n**Browse a chapter before deciding which pages to keep.**\n\n![Browse a chapter before deciding which pages to keep.](docs/screenshots/preview-en.png)\n\n**Review matching credit pages as a group or one at a time.**\n\n![Review matching credit pages as a group or one at a time.](docs/screenshots/credits-en.png)\n\n**Pick a cover for each volume or import a whole folder.**\n\n![Pick a cover for each volume or import a whole folder.](docs/screenshots/covers-en.png)\n\n**Check estimated sizes and warnings before confirming.**\n\n![Check estimated sizes and warnings before confirming.](docs/screenshots/review-en.png)
 
 </details>
 
-## Inside a volume
+<img src="docs/brand/rail.svg" width="100%" alt="">
 
-Tomori copies JPEG files and converts WebP, PNG and other supported images to JPEG without resizing them. It skips XML and `.nomedia`. The selected cover comes first in the first chapter.
+## Your first volume
+
+You'll need **Windows x64**. Tomori has been tested on Windows 11. Windows 10 compatibility is still unconfirmed. CBZ works out of the box. CBR also requires WinRAR with `Rar.exe` in its default Program Files location.
+
+1. Download the Windows ZIP from the [latest release](https://github.com/Izaya1024/Tomori/releases/latest), for example `Tomori-1.0.0-Windows-x64.zip`. Extract the entire folder and open `Tomori.exe`.
+2. Open a series folder containing one subfolder per chapter.
+3. Set the number of chapters per volume and adjust the boundaries. For example, to end the first volume after chapter 7, set **To** to 7.
+4. Review credits, duplicates and covers. A recurring illustration can look like a credit page.
+5. Choose CBZ or CBR, select a destination outside the series folder and confirm the summary. Press **F1** for help.
+
+> The executable is unsigned. Windows may display a warning when you open it. You can compare the ZIP's SHA-256 digest with `SHA256SUMS.txt` from the same release.
+
+### Images and folders
+
+Tomori copies existing JPEGs and converts supported **WebP, PNG, GIF, TIFF and AVIF** images to JPEG at their original resolution. For animations or multi-page files, it uses the first frame or page. XML and `.nomedia` stay out of the export. You can also save the JPEG folders alongside your volumes.
+
+<details>
+<summary><strong>Compare a Mihon folder with the exported CBZ</strong></summary>
+
+This example uses an external cover. Tomori places it first in the first chapter as `0000.jpg`. If you choose a page from the volume, Tomori moves it to the front of the exported copy.
+
+**Before**
+
+```text
+El último tren de verano/
+├── Chapter 1 - The platform/
+│   ├── 001.webp
+│   ├── 002.webp
+│   ├── ComicInfo.xml
+│   └── .nomedia
+└── Chapter 2 - Departure/
+    ├── 001.png
+    └── 002.jpg
+```
+
+**After**
 
 ```text
 Volume 1.cbz
 ├── Chapter 1/
 │   ├── 0000.jpg
-│   └── 0001.jpg
+│   ├── 0001.jpg
+│   └── 0002.jpg
 └── Chapter 2/
-    └── 0001.jpg
+    ├── 0001.jpg
+    └── 0002.jpg
 ```
 
-Press **F1** for help. In the storage preferences, save the session alongside Tomori to carry it on an external drive. Backups contain unencrypted personal paths.
+</details>
 
-[User guide (Spanish)](docs/guia.md) · [Changelog (Spanish)](CHANGELOG.md)
+## Privacy
 
-## Development
+Tomori processes images locally, works offline without an account and leaves your originals intact. Settings backups contain unencrypted personal paths. Keep them out of public issue reports.
 
-From the project root on Windows with Node.js 26 and npm
+<img src="docs/brand/rail.svg" width="100%" alt="">
+
+## Technology
+
+| Technology | Role |
+| --- | --- |
+| Electron | Desktop windows and IPC between the renderer and the main process. |
+| JavaScript and Node.js | Chapter organization, file access and session persistence. |
+| HTML and CSS | Volume editor, page viewer and review dialogs. |
+| Sharp | Image decoding, thumbnail generation and JPEG conversion. |
+| yazl and yauzl | Writing and verifying the ZIP archives used for CBZ. |
+| WinRAR | Creating and testing CBR archives with `Rar.exe`. |
+| ESLint, Prettier and `node:test` | Static analysis, formatting checks and automated tests. |
+
+### Architecture
+
+`src/main` manages windows and handles requests from `src/renderer` through the IPC bridge. Modules in `src/services` analyze images, verify archives and store data. Shared rules live in `src/shared` and translations in `src/locales`.
+
+<details>
+<summary><strong>Development, testing and packaging</strong></summary>
+
+From the project root on Windows x64 with Node.js 26 and npm, install dependencies and start Tomori.
 
 ```sh
 npm ci
-npm run check
 npm start
 ```
 
-To test CBR with WinRAR, run `npm run test:rar`. To build the complete application in `dist/Tomori-win32-x64`, run `npm run package`.
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Run ESLint, check formatting and run tests. |
+| `npm run test:rar` | Include CBR tests with WinRAR installed. |
+| `npm run package` | Build the app in `dist/Tomori-win32-x64`. |
+| `npm run release` | Check the project and generate the ZIP and `SHA256SUMS.txt` in `dist/<version>/`. |
+
+Packaging a release stops if the version folder already exists. Publishing to GitHub is manual.
+
+[Version 1.0.0 validation report (Spanish)](docs/validacion-1.0.0.md) · [Release notes](docs/v1.0.0.md)
+
+</details>
 
 ## License
 
-[MIT](LICENSE) © 2026–2027 Izaya1024. Electron, Sharp, yazl, yauzl and Nunito retain their own licenses. See the acknowledgements in Tomori’s help panel.
+[MIT](LICENSE) © 2026–2027 [Izaya1024](https://github.com/Izaya1024). See Tomori’s help panel for third-party licenses. [Nunito · SIL OFL 1.1](docs/brand/LICENSE-Nunito.txt)
 
-## Distribution
-
-On Windows x64, run `npm run release` to check the project and generate the ZIP and `SHA256SUMS.txt` in `dist/<version>/`. The command stops if the folder already exists. Publishing is manual. See the [bilingual release notes for 1.0.0](docs/v1.0.0.md).
+<img src="docs/brand/sunset.svg" width="100%" alt="">

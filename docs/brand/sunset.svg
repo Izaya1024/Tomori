@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="158" viewBox="0 0 1280 158">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#593a6b"/>
+      <stop offset=".62" stop-color="#df767c"/>
+      <stop offset="1" stop-color="#ffb570"/>
+    </linearGradient>
+    <pattern id="train" width="182" height="32" patternUnits="userSpaceOnUse" y="106">
+      <rect width="177" height="32" rx="6" fill="#1f1e39"/>
+      <path stroke="#ffda88" stroke-width="12" stroke-dasharray="15 6" d="M8 14h162"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="158" fill="url(#sky)"/>
+  <circle cx="805" cy="101" r="84" fill="#ffe1a5"/>
+  <path fill="#804b73" d="M0 75 146 24 314 120 452 46 739 158H0Z"/>
+  <path fill="#593972" d="M522 158 970 33H1067L1280 110V158Z"/>
+  <path fill="#ffe5d4" d="M883 57 970 33H1067L1145 61 1066 48 1031 68 996 46 954 62 931 53Z"/>
+  <path fill="#392951" d="M0 111 202 75 380 125 525 92 717 144 1280 60V158H0Z"/>
+  <rect x="182" y="106" width="726" height="32" fill="url(#train)"/>
+  <path fill="#1f1e39" d="M910 106h143q23 0 41 30H910Z"/>
+  <path stroke="#ffda88" stroke-width="12" stroke-dasharray="15 6" d="M918 120h139"/>
+  <path fill="none" stroke="#1f1e39" stroke-width="4" d="M0 59Q520 104 1280 41M257 39v97m-19-59h38M1141 23v113m-20-85h40"/>
+  <path fill="#1f1e39" d="M0 132h1280v26H0Z"/>
+</svg>
