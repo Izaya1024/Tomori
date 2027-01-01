@@ -18,7 +18,8 @@
 <p align="center">
   <a href="docs/guia.md">Guía de uso</a> ·
   <a href="CHANGELOG.md">Historial de cambios</a> ·
-  <a href="https://github.com/Izaya1024/Tomori/issues">Reportar un problema</a>
+  <a href="https://github.com/Izaya1024/Tomori/issues/new?template=01-error.yml">Reportar un error</a> ·
+  <a href="https://github.com/Izaya1024/Tomori/issues/new?template=02-mejora.yml">Sugerir una mejora</a>
 </p>
 
 ## Por qué nació Tomori
@@ -42,7 +43,25 @@ Para leer en un Nabuk Aurora los capítulos descargados desde Mihon, tenía que 
 <details>
 <summary><strong>Ver el recorrido en cinco capturas</strong></summary>
 
-**Selecciona las series que quieres exportar.**\n\n![Selecciona las series que quieres exportar.](docs/screenshots/series-es.png)\n\n**Recorre las páginas de un capítulo antes de decidir qué conservar.**\n\n![Recorre las páginas de un capítulo antes de decidir qué conservar.](docs/screenshots/preview-es.png)\n\n**Revisa las coincidencias de créditos en grupo o página por página.**\n\n![Revisa las coincidencias de créditos en grupo o página por página.](docs/screenshots/credits-es.png)\n\n**Elige una portada para cada tomo o importa una carpeta completa.**\n\n![Elige una portada para cada tomo o importa una carpeta completa.](docs/screenshots/covers-es.png)\n\n**Comprueba el tamaño estimado y los avisos antes de confirmar.**\n\n![Comprueba el tamaño estimado y los avisos antes de confirmar.](docs/screenshots/review-es.png)
+**Selecciona las series que quieres exportar.**
+
+![Selecciona las series que quieres exportar.](docs/screenshots/series-es.png)
+
+**Recorre las páginas de un capítulo antes de decidir qué conservar.**
+
+![Recorre las páginas de un capítulo antes de decidir qué conservar.](docs/screenshots/preview-es.png)
+
+**Revisa las coincidencias de créditos en grupo o página por página.**
+
+![Revisa las coincidencias de créditos en grupo o página por página.](docs/screenshots/credits-es.png)
+
+**Elige una portada para cada tomo o importa una carpeta completa.**
+
+![Elige una portada para cada tomo o importa una carpeta completa.](docs/screenshots/covers-es.png)
+
+**Comprueba el tamaño estimado y los avisos antes de confirmar.**
+
+![Comprueba el tamaño estimado y los avisos antes de confirmar.](docs/screenshots/review-es.png)
 
 </details>
 
@@ -146,6 +165,14 @@ La preparación de la distribución se detiene si la carpeta de versión ya exis
 [Informe de validación de la versión 1.0.0](docs/validacion-1.0.0.md) · [Notas de publicación](docs/v1.0.0.md)
 
 </details>
+
+## Contribuir
+
+Antes de publicar, revisa los [issues existentes](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue). Los reportes son públicos. Usa ejemplos ficticios y oculta nombres, rutas personales y datos privados en las capturas.
+
+- [Reportar un error](https://github.com/Izaya1024/Tomori/issues/new?template=01-error.yml). Indica la versión de Tomori, qué ocurrió y cómo reproducirlo.
+- [Sugerir una mejora](https://github.com/Izaya1024/Tomori/issues/new?template=02-mejora.yml). Explica qué problema resolvería. También puedes proponer cambios en la documentación.
+- [Comunicar una vulnerabilidad en privado](https://github.com/Izaya1024/Tomori/security/advisories/new). Evita publicar detalles de seguridad en un issue.
 
 ## Licencia
 

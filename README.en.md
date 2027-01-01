@@ -18,7 +18,8 @@
 <p align="center">
   <a href="docs/guia.md">User guide (Spanish)</a> ·
   <a href="CHANGELOG.md">Changelog (Spanish)</a> ·
-  <a href="https://github.com/Izaya1024/Tomori/issues">Report an issue</a>
+  <a href="https://github.com/Izaya1024/Tomori/issues/new?template=03-bug.yml">Report a bug</a> ·
+  <a href="https://github.com/Izaya1024/Tomori/issues/new?template=04-feature.yml">Request a feature</a>
 </p>
 
 ## Why Tomori exists
@@ -42,7 +43,25 @@ Getting chapters from Mihon onto my Nabuk Aurora meant converting WebP images, r
 <details>
 <summary><strong>See the workflow in five screenshots</strong></summary>
 
-**Select the series to export.**\n\n![Select the series to export.](docs/screenshots/series-en.png)\n\n**Browse a chapter before deciding which pages to keep.**\n\n![Browse a chapter before deciding which pages to keep.](docs/screenshots/preview-en.png)\n\n**Review matching credit pages as a group or one at a time.**\n\n![Review matching credit pages as a group or one at a time.](docs/screenshots/credits-en.png)\n\n**Pick a cover for each volume or import a whole folder.**\n\n![Pick a cover for each volume or import a whole folder.](docs/screenshots/covers-en.png)\n\n**Check estimated sizes and warnings before confirming.**\n\n![Check estimated sizes and warnings before confirming.](docs/screenshots/review-en.png)
+**Select the series to export.**
+
+![Select the series to export.](docs/screenshots/series-en.png)
+
+**Browse a chapter before deciding which pages to keep.**
+
+![Browse a chapter before deciding which pages to keep.](docs/screenshots/preview-en.png)
+
+**Review matching credit pages as a group or one at a time.**
+
+![Review matching credit pages as a group or one at a time.](docs/screenshots/credits-en.png)
+
+**Pick a cover for each volume or import a whole folder.**
+
+![Pick a cover for each volume or import a whole folder.](docs/screenshots/covers-en.png)
+
+**Check estimated sizes and warnings before confirming.**
+
+![Check estimated sizes and warnings before confirming.](docs/screenshots/review-en.png)
 
 </details>
 
@@ -146,6 +165,14 @@ Packaging a release stops if the version folder already exists. Publishing to Gi
 [Version 1.0.0 validation report (Spanish)](docs/validacion-1.0.0.md) · [Release notes](docs/v1.0.0.md)
 
 </details>
+
+## Contributing
+
+Check [existing issues](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue) before posting. Reports are public. Use fictional examples and remove names, personal paths and private information from screenshots.
+
+- [Report a bug](https://github.com/Izaya1024/Tomori/issues/new?template=03-bug.yml). Include your Tomori version, what happened and how to reproduce it.
+- [Request a feature](https://github.com/Izaya1024/Tomori/issues/new?template=04-feature.yml). Explain what problem it would solve. Documentation suggestions are welcome too.
+- [Report a vulnerability privately](https://github.com/Izaya1024/Tomori/security/advisories/new). Keep security details out of public issues.
 
 ## License
 

@@ -1,0 +1,59 @@
+name: Sugerir una mejora
+description: Propón una función nueva o un cambio en Tomori.
+title: "[Mejora] "
+labels:
+  - mejora
+  - por revisar
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        **Este formulario es público.** Omite datos personales, rutas completas y respaldos. Comprueba las capturas antes de adjuntarlas y comparte solo contenido que tengas permiso para publicar.
+
+        Si detectaste una vulnerabilidad, [repórtala en privado](https://github.com/Izaya1024/Tomori/security/advisories/new). Para dudas de uso, consulta la [guía de Tomori](https://github.com/Izaya1024/Tomori/blob/main/docs/guia.md).
+  - type: dropdown
+    id: category
+    attributes:
+      label: Tipo de propuesta
+      options:
+        - Nueva funcionalidad
+        - Mejora de una función existente
+        - Interfaz
+        - Accesibilidad
+        - Rendimiento
+        - Compatibilidad
+        - Documentación
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema quieres resolver?
+      placeholder: Al preparar varias series, tengo que repetir los mismos ajustes para cada una.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: ¿Cómo te gustaría que funcionara?
+      description: Describe qué harías en Tomori y qué resultado esperarías.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas actuales
+      description: ¿Cómo resuelves esta necesidad hoy?
+  - type: textarea
+    id: context
+    attributes:
+      label: Referencias e información adicional
+      description: Puedes incluir un ejemplo ficticio o una captura sin información personal.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Antes de publicar
+      options:
+        - label: He buscado [issues similares](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue) antes de publicar.
+          required: true

@@ -1,0 +1,59 @@
+name: Request a feature
+description: Suggest a new feature or an improvement to Tomori.
+title: "[Feature] "
+labels:
+  - mejora
+  - por revisar
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        **This form is public.** Leave out personal information, full file paths and backups. Check screenshots before attaching them and only share material you have permission to publish.
+
+        For a security issue, [report it privately](https://github.com/Izaya1024/Tomori/security/advisories/new). For usage questions, see the [Tomori guide (Spanish)](https://github.com/Izaya1024/Tomori/blob/main/docs/guia.md).
+  - type: dropdown
+    id: category
+    attributes:
+      label: Type of request
+      options:
+        - New feature
+        - Existing feature improvement
+        - User interface
+        - Accessibility
+        - Performance
+        - Compatibility
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: When preparing several series, I have to repeat the same settings for each one.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How should it work?
+      description: Describe what you would do in Tomori and the result you would expect.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current alternatives
+      description: How do you handle this today?
+  - type: textarea
+    id: context
+    attributes:
+      label: References and additional information
+      description: You can include a fictional example or a screenshot with personal information removed.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for [similar issues](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue) before posting.
+          required: true

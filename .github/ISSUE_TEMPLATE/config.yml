@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Guía de uso · User guide
+    url: https://github.com/Izaya1024/Tomori/blob/main/docs/guia.md
+    about: Consulta los formatos y el flujo de trabajo. Read the usage guide in Spanish.
+  - name: Seguridad · Security
+    url: https://github.com/Izaya1024/Tomori/security/advisories/new
+    about: Comunica vulnerabilidades en privado. Report security vulnerabilities privately.

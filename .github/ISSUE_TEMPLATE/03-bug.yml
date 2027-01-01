@@ -1,0 +1,130 @@
+name: Report a bug
+description: Describe a problem you encountered in Tomori.
+title: "[Bug] "
+labels:
+  - error
+  - por revisar
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        **This form is public.** Leave out personal information, full file paths and backups. Check screenshots before attaching them and only share material you have permission to publish.
+
+        For a security issue, [report it privately](https://github.com/Izaya1024/Tomori/security/advisories/new). For usage questions, see the [Tomori guide (Spanish)](https://github.com/Izaya1024/Tomori/blob/main/docs/guia.md).
+  - type: input
+    id: version
+    attributes:
+      label: Tomori version
+      description: See About in Tomori.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - App startup
+        - Chapter import
+        - Image conversion
+        - Credit detection
+        - Duplicate detection
+        - Volume editor
+        - Cover management
+        - Page preview
+        - Multiple series
+        - CBZ export
+        - CBR export
+        - Preferences
+        - Storage and backups
+        - Interface and languages
+        - Performance
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Describe what you saw and include any error message with personal paths removed.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If it happens intermittently, describe what you were doing when it happened.
+      placeholder: |-
+        1. Opened a series.
+        2. Selected an external cover.
+        3. Exported the first volume as CBR.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frequency
+      options:
+        - Always
+        - Sometimes
+        - Only once
+        - Not sure
+  - type: dropdown
+    id: source
+    attributes:
+      label: Chapter source
+      options:
+        - Mihon
+        - Another application
+        - Manually organized folders
+        - Not applicable
+        - Unknown
+  - type: checkboxes
+    id: formats
+    attributes:
+      label: Image formats
+      options:
+        - label: JPG / JPEG
+        - label: WebP
+        - label: PNG
+        - label: GIF
+        - label: TIFF
+        - label: AVIF
+        - label: Other
+        - label: Not applicable or unknown
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Press F1 and look for System information → Copy technical information. Review the text before pasting. Skip this if Tomori will not open.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Screenshots and additional information
+      description: You can include a fictional example or a screenshot with personal information removed.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for [similar issues](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue) before posting.
+          required: true
+        - label: I checked that this report contains no personal or confidential information.
+          required: true

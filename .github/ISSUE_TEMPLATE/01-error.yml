@@ -1,0 +1,130 @@
+name: Reportar un error
+description: Describe un problema de funcionamiento de Tomori.
+title: "[Error] "
+labels:
+  - error
+  - por revisar
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        **Este formulario es público.** Omite datos personales, rutas completas y respaldos. Comprueba las capturas antes de adjuntarlas y comparte solo contenido que tengas permiso para publicar.
+
+        Si detectaste una vulnerabilidad, [repórtala en privado](https://github.com/Izaya1024/Tomori/security/advisories/new). Para dudas de uso, consulta la [guía de Tomori](https://github.com/Izaya1024/Tomori/blob/main/docs/guia.md).
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Tomori
+      description: Consulta «Acerca de» en Tomori.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo
+      options:
+        - Windows 11
+        - Windows 10
+        - Otro
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afectada
+      options:
+        - Inicio de la aplicación
+        - Importación de capítulos
+        - Conversión de imágenes
+        - Detección de créditos
+        - Detección de duplicados
+        - Editor de tomos
+        - Gestión de portadas
+        - Previsualización de páginas
+        - Gestión de múltiples series
+        - Exportación CBZ
+        - Exportación CBR
+        - Preferencias
+        - Almacenamiento y respaldos
+        - Interfaz e idiomas
+        - Rendimiento
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: ¿Qué ocurrió?
+      description: Describe lo que viste y copia cualquier mensaje de error sin rutas personales.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir el problema
+      description: Si ocurre de forma intermitente, indica qué estabas haciendo cuando pasó.
+      placeholder: |-
+        1. Abrí una serie.
+        2. Elegí una portada externa.
+        3. Exporté el primer tomo en CBR.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ¿Qué esperabas que ocurriera?
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Frecuencia
+      options:
+        - Siempre
+        - A veces
+        - Una sola vez
+        - No lo sé
+  - type: dropdown
+    id: source
+    attributes:
+      label: Origen de los capítulos
+      options:
+        - Mihon
+        - Otra aplicación
+        - Carpetas organizadas manualmente
+        - No corresponde
+        - Desconocido
+  - type: checkboxes
+    id: formats
+    attributes:
+      label: Formatos de imagen
+      options:
+        - label: JPG / JPEG
+        - label: WebP
+        - label: PNG
+        - label: GIF
+        - label: TIFF
+        - label: AVIF
+        - label: Otro
+        - label: No corresponde o no lo sé
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Información de diagnóstico
+      description: Pulsa F1 y busca Información del sistema → Copiar información técnica. Revisa el texto antes de pegarlo. Si Tomori no abre, omite este campo.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Capturas e información adicional
+      description: Puedes incluir un ejemplo ficticio o una captura sin información personal.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Antes de publicar
+      options:
+        - label: He buscado [issues similares](https://github.com/Izaya1024/Tomori/issues?q=is%3Aissue) antes de publicar.
+          required: true
+        - label: He revisado que el reporte no contenga información personal ni confidencial.
+          required: true
