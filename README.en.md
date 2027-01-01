@@ -14,7 +14,7 @@
   <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=downloads" alt="Asset downloads across all releases"></a>
 </p>
 
-<p align="center">Build CBZ and CBR volumes from Mihon or any source that uses a similar folder layout.</p>
+<p align="center">Turn folders of manga chapters into CBZ or CBR volumes for your e-reader.</p>
 <p align="center">
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-en.svg" width="256" alt="Download Tomori for Windows x64"></a><br>
   Windows x64 · Portable build
@@ -26,9 +26,9 @@
   <a href="https://github.com/Izaya1024/Tomori/issues/new?template=04-feature.yml">Request a feature</a>
 </p>
 
-## Why Tomori exists
+## From chapters to volumes
 
-Getting chapters from Mihon onto my Nabuk Aurora meant converting WebP images, running several cleanup scripts and packing each volume by hand. I built Tomori to bring those steps into one window and see exactly which pages would end up on my e-reader.
+Tomori brings JPEG conversion, chapter organization and cover selection together in one window. Before exporting, you can browse each volume page by page and decide which credits or duplicates to exclude.
 
 ![The editor groups 24 chapters of El último tren de verano into three eight-chapter volumes.](docs/screenshots/editor-en.png)
 
@@ -73,11 +73,11 @@ Getting chapters from Mihon onto my Nabuk Aurora meant converting WebP images, r
 
 ## Your first volume
 
-**Using another source?** Open the series folder. Give each chapter its own numbered folder, such as `001`, `Chapter 2 - Departure` or `Ch. 2.5`. Place page images directly inside, in reading order (`001.webp`, `002.jpg`). Extract archives first. Tomori needs neither Mihon nor its metadata.
+**Open the series folder.** Give each chapter its own numbered folder, such as `001`, `Chapter 2 - Departure` or `Ch. 2.5`. Place page images directly inside, in reading order (`001.webp`, `002.jpg`). Extract archives first. You can use folders from Mihon or other apps, or create them yourself. No metadata is required.
 
 You'll need **Windows x64**. Tomori has been tested on Windows 11. Windows 10 compatibility is still unconfirmed. CBZ works out of the box. CBR also requires WinRAR with `Rar.exe` in its default Program Files location.
 
-1. Download the Windows ZIP from the [latest release](https://github.com/Izaya1024/Tomori/releases/latest), for example `Tomori-1.0.0-Windows-x64.zip`. Extract the entire folder and open `Tomori.exe`.
+1. Download the Windows ZIP from the [latest release](https://github.com/Izaya1024/Tomori/releases/latest). Extract the entire folder and open `Tomori.exe`.
 2. Open a series folder containing one subfolder per chapter.
 3. Set the number of chapters per volume and adjust the boundaries. For example, to end the first volume after chapter 7, set **To** to 7.
 4. Review credits, duplicates and covers. A recurring illustration can look like a credit page.

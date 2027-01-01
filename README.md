@@ -14,7 +14,7 @@
   <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=descargas" alt="Descargas de los archivos de todas las versiones"></a>
 </p>
 
-<p align="center">Crea tomos CBZ y CBR con capítulos de Mihon o de cualquier fuente con una estructura de carpetas similar.</p>
+<p align="center">Convierte carpetas de capítulos de manga en tomos CBZ o CBR para tu lector electrónico.</p>
 <p align="center">
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-es.svg" width="256" alt="Descargar Tomori para Windows x64"></a><br>
   Windows x64 · Versión portable
@@ -26,9 +26,9 @@
   <a href="https://github.com/Izaya1024/Tomori/issues/new?template=02-mejora.yml">Sugerir una mejora</a>
 </p>
 
-## Por qué nació Tomori
+## Del capítulo al tomo
 
-Para leer en un Nabuk Aurora los capítulos descargados desde Mihon, tenía que convertir las imágenes WebP, limpiar las carpetas con varios scripts y comprimir cada tomo a mano. Creé Tomori para hacer todo ese trabajo en una sola ventana y poder revisar qué páginas acabarían en el lector.
+Tomori reúne en una sola ventana la conversión de imágenes a JPEG, la organización de capítulos y la selección de portadas. Antes de exportar, puedes recorrer las páginas de cada tomo y decidir qué créditos o duplicados quieres excluir.
 
 ![El editor distribuye 24 capítulos de El último tren de verano en tres tomos de ocho capítulos.](docs/screenshots/editor-es.png)
 
@@ -73,11 +73,11 @@ Para leer en un Nabuk Aurora los capítulos descargados desde Mihon, tenía que 
 
 ## Tu primer tomo
 
-**¿Tus mangas vienen de otra fuente?** Abre la carpeta de la serie. Cada capítulo debe tener su propia carpeta numerada, por ejemplo `001`, `Capítulo 2 - La partida` o `Ch. 2.5`. Coloca las imágenes directamente dentro y numéralas en orden de lectura (`001.webp`, `002.jpg`). Si vienen comprimidas, extráelas primero. Tomori funciona sin Mihon y sin sus metadatos.
+**Abre la carpeta de la serie.** Cada capítulo debe tener su propia carpeta numerada, por ejemplo `001`, `Capítulo 2 - La partida` o `Ch. 2.5`. Coloca las imágenes directamente dentro y numéralas en orden de lectura (`001.webp`, `002.jpg`). Si vienen comprimidas, extráelas primero. Puedes usar carpetas de Mihon, de otras aplicaciones o creadas a mano. Tomori no necesita metadatos.
 
 Necesitas **Windows x64**. Tomori se probó en Windows 11. La compatibilidad con Windows 10 sigue pendiente de confirmación. Para CBZ basta con el ZIP de Tomori. Para CBR también necesitas WinRAR con `Rar.exe` en su ubicación predeterminada de Archivos de programa.
 
-1. Descarga el ZIP de Windows de la [última versión](https://github.com/Izaya1024/Tomori/releases/latest), por ejemplo, `Tomori-1.0.0-Windows-x64.zip`. Extrae toda la carpeta y abre `Tomori.exe`.
+1. Descarga el ZIP de Windows de la [última versión](https://github.com/Izaya1024/Tomori/releases/latest). Extrae toda la carpeta y abre `Tomori.exe`.
 2. Abre la carpeta de la serie, con una subcarpeta por capítulo.
 3. Elige cuántos capítulos incluir por tomo y ajusta los cortes. Por ejemplo, para separar el primer tomo después del capítulo 7, cambia **Hasta** a 7.
 4. Revisa los créditos, los duplicados y la portada de cada tomo. Una ilustración repetida puede parecer un crédito.

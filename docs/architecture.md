@@ -9,7 +9,7 @@ This document follows a chapter from a local folder to an e-reader in Tomori 1.0
 <a name="1"></a>
 ## 1. System context and input layout
 
-Tomori started as a way to prepare Mihon downloads for a Nabuk Aurora. Its input is a local directory tree. Another app or a person can create the folders. Tomori does not query an account, a Mihon database or a publisher catalog.
+Tomori reads chapters from a local directory tree. Another app or a person can create the folders. Tomori does not query an account, a Mihon database or a publisher catalog.
 
 ```mermaid
 flowchart TB
@@ -350,6 +350,6 @@ The [1.0.0 validation report (Spanish)](validacion-1.0.0.md) used a repeated 240
 | --- | ---: | ---: | ---: | ---: |
 | Seconds | 3.57 | 17.99 | 35.47 | 176.06 |
 
-The benchmark measures export. Classifying distinct pages can compare each thumbnail with every earlier group, leading to quadratic cost. Synchronous main-process work and page resolution also affect responsiveness. Visual rules can produce false positives and negatives. Tomori does not infer original edition boundaries or download covers. Testing covered Windows 11 x64. Windows 10 and the physical Nabuk Aurora remain unverified.
+The benchmark measures export. Classifying distinct pages can compare each thumbnail with every earlier group, leading to quadratic cost. Synchronous main-process work and page resolution also affect responsiveness. Visual rules can produce false positives and negatives. Tomori does not infer original edition boundaries or download covers. Testing covered Windows 11 x64. Windows 10 compatibility and reading on physical e-readers remain unverified.
 
 [ Read the five architecture decisions ](adr/README.en.md)

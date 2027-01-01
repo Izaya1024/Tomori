@@ -24,4 +24,4 @@ El pico de memoria residente del proceso Node durante la sesión completa, inclu
 
 ## Límites
 
-Quedan sin comprobar Windows 10, cambios físicos de escala y monitor, desconexión física de una unidad externa y lectura en el Nabuk Aurora. El ejecutable se distribuye sin firma digital.
+Quedan sin comprobar Windows 10, cambios físicos de escala y monitor, desconexión física de una unidad externa y lectura en un dispositivo de tinta electrónica. El ejecutable se distribuye sin firma digital.

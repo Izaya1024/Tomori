@@ -9,7 +9,7 @@ Este documento describe Tomori 1.0.0. Sigue el recorrido de un capítulo desde s
 <a name="1"></a>
 ## 1. Contexto y estructura de entrada
 
-Tomori nació para preparar descargas de Mihon para un Nabuk Aurora. La entrada real es un árbol de directorios locales. Puedes usar otra aplicación o crear las carpetas a mano. Tomori no consulta una cuenta, una base de datos de Mihon ni un catálogo de editoriales.
+Tomori lee los capítulos desde un árbol de directorios locales. Puedes usar otra aplicación o crear las carpetas a mano. Tomori no consulta una cuenta, una base de datos de Mihon ni un catálogo de editoriales.
 
 ```mermaid
 flowchart TB
@@ -350,6 +350,6 @@ En la [validación de 1.0.0](validacion-1.0.0.md) se repitió un PNG de 240 × 3
 | --- | ---: | ---: | ---: | ---: |
 | Segundos | 3,57 | 17,99 | 35,47 | 176,06 |
 
-La prueba mide la exportación. La clasificación de páginas distintas puede requerir comparar cada miniatura con todos los grupos anteriores y llegar a un coste cuadrático. El trabajo síncrono del proceso principal y la resolución de las páginas también afectan a la respuesta. Las reglas visuales admiten falsos positivos y negativos. Tomori no infiere la edición original ni descarga portadas. Se probó en Windows 11 x64. Windows 10 y el Nabuk Aurora físico quedaron pendientes de comprobación.
+La prueba mide la exportación. La clasificación de páginas distintas puede requerir comparar cada miniatura con todos los grupos anteriores y llegar a un coste cuadrático. El trabajo síncrono del proceso principal y la resolución de las páginas también afectan a la respuesta. Las reglas visuales admiten falsos positivos y negativos. Tomori no infiere la edición original ni descarga portadas. Se probó en Windows 11 x64. La compatibilidad con Windows 10 y la lectura en dispositivos físicos quedaron pendientes de comprobación.
 
 [ Consultar las cinco decisiones de arquitectura ](adr/README.md)
