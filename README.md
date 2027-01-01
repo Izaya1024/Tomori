@@ -1,5 +1,4 @@
-<p align="center"><img src="assets/icons/lantern.png" width="84" alt=""></p>
-<h1 align="center">Tomori</h1>
+<h1 align="center"><img src="docs/brand/header-es.png" width="100%" alt="Tomori — Tus mangas, organizados en tomos."></h1>
 <p align="center">Arma tomos CBZ y CBR para tu lector a partir de capítulos de Mihon.</p>
 <p align="center">
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> ·

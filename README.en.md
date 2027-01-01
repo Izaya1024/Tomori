@@ -1,5 +1,4 @@
-<p align="center"><img src="assets/icons/lantern.png" width="84" alt=""></p>
-<h1 align="center">Tomori</h1>
+<h1 align="center"><img src="docs/brand/header-en.png" width="100%" alt="Tomori — Your manga, organized into volumes."></h1>
 <p align="center">Turn Mihon chapters into CBZ and CBR volumes for your e-reader.</p>
 <p align="center">
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> ·
