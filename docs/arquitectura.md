@@ -332,7 +332,16 @@ Si falla el tomo 2 de 3, el tomo 1 ya publicado permanece en destino. El servici
 <a name="9"></a>
 ## 9. Pruebas, distribución y límites
 
-- `npm run check` ejecuta ESLint, Prettier en modo de comprobación y las [pruebas de Node.js](../tests). `npm run test:rar` incorpora el recorrido CBR y requiere WinRAR.
+### Integración continua
+
+Ambos flujos se ejecutan al subir cambios a `main`, al abrir o actualizar una solicitud de cambios hacia esa rama y bajo demanda. Ninguno tiene calendario ni publica versiones.
+
+- [Validación](../.github/workflows/validacion.yml) ejecuta ESLint, Prettier y las pruebas en Windows. Si pasan, otro trabajo empaqueta la aplicación x64 y [comprueba la distribución y el arranque](../scripts/check-package.js) con un perfil temporal. En paralelo, Linux revisa [enlaces locales, imágenes y formularios de incidencias](../scripts/check-docs.js).
+- [CodeQL](../.github/workflows/codeql.yml) analiza JavaScript con las consultas de seguridad ampliadas. La insignia indica el estado de la ejecución. Las alertas del código se consultan en Code scanning y las de dependencias en Dependabot.
+
+### Pruebas locales y distribución
+
+- `npm run check` ejecuta ESLint, Prettier en modo de comprobación y las [pruebas de Node.js](../tests) junto con `npm run check:docs`. `npm run test:rar` incorpora el recorrido CBR y requiere WinRAR.
 - [package.js](../scripts/package.js) empaqueta Electron para Windows x64. [release.js](../scripts/release.js) prepara el ZIP y `SHA256SUMS.txt` en una carpeta de versión. El ejecutable no lleva firma digital y la publicación es manual.
 
 En la [validación de 1.0.0](validacion-1.0.0.md) se repitió un PNG de 240 × 320 píxeles en un solo tomo CBZ por ejecución. Los tiempos incluyen conversión y verificación completa, sin interfaz de Electron.

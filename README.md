@@ -4,6 +4,10 @@
   <strong>Español</strong> · <a href="README.en.md" lang="en">English</a>
 </p>
 <p align="center">
+  <a href="https://github.com/Izaya1024/Tomori/actions/workflows/validacion.yml"><img src="https://img.shields.io/github/actions/workflow/status/Izaya1024/Tomori/validacion.yml?branch=main&amp;style=flat&amp;labelColor=1F1E39&amp;label=validaci%C3%B3n" alt="Validación en main"></a>
+  <a href="https://github.com/Izaya1024/Tomori/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/Izaya1024/Tomori/codeql.yml?branch=main&amp;style=flat&amp;labelColor=1F1E39&amp;label=CodeQL" alt="CodeQL en main"></a>
+</p>
+<p align="center">
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/github/v/release/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=F56B48&amp;label=versi%C3%B3n" alt="Última versión"></a>
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="https://img.shields.io/badge/Windows-Windows%20x64-5C3E71?style=flat&amp;labelColor=1F1E39&amp;color=5C3E71&amp;label=plataforma" alt="Windows x64"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Izaya1024/Tomori?style=flat&amp;labelColor=1F1E39&amp;color=3C335E&amp;label=licencia" alt="Licencia MIT"></a>
@@ -155,7 +159,8 @@ npm start
 
 | Comando | Resultado |
 | --- | --- |
-| `npm run check` | Ejecuta ESLint, comprueba el formato y corre las pruebas. |
+| `npm run check` | Comprueba el código, el formato y la documentación, y ejecuta las pruebas. |
+| `npm run check:package` | Verifica la distribución y el arranque después de `npm run package`. |
 | `npm run test:rar` | Incluye las pruebas de CBR con WinRAR instalado. |
 | `npm run package` | Genera la aplicación en `dist/Tomori-win32-x64`. |
 | `npm run release` | Valida el proyecto y prepara el ZIP y `SHA256SUMS.txt` en `dist/<version>/`. |

@@ -332,7 +332,16 @@ If volume 2 of 3 fails, the published first volume stays in place. The service a
 <a name="9"></a>
 ## 9. Testing, distribution and limits
 
-- `npm run check` runs ESLint, Prettier in check mode and [Node.js tests](../tests). `npm run test:rar` includes CBR coverage and requires WinRAR.
+### Continuous integration
+
+Both workflows run on pushes to `main`, pull requests targeting it and manual requests. Neither runs on a schedule or publishes a release.
+
+- [Validation](../.github/workflows/validacion.yml) runs ESLint, Prettier and tests on Windows. After they pass, a separate job builds the x64 app and runs [package and startup checks](../scripts/check-package.js) with a temporary profile. In parallel, Linux checks [local links, images and issue forms](../scripts/check-docs.js).
+- [CodeQL](../.github/workflows/codeql.yml) analyzes JavaScript with the extended security queries. The badge reports workflow status. See Code scanning for findings and Dependabot for dependency alerts.
+
+### Local checks and distribution
+
+- `npm run check` runs ESLint, Prettier in check mode and [Node.js tests](../tests) plus `npm run check:docs`. `npm run test:rar` includes CBR coverage and requires WinRAR.
 - [package.js](../scripts/package.js) packages Electron for Windows x64. [release.js](../scripts/release.js) creates the ZIP and `SHA256SUMS.txt` in a version directory. The executable is unsigned and publishing is manual.
 
 The [1.0.0 validation report (Spanish)](validacion-1.0.0.md) used a repeated 240 × 320 PNG in one CBZ volume per run. Timings include conversion and full verification without the Electron UI.
