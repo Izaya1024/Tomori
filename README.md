@@ -72,16 +72,27 @@ Las flechas izquierda y derecha conservan o separan el grupo. Haz clic en una mi
 
 El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las páginas separadas se copian en Papelera/Créditos durante la exportación. No se modifica la descarga original.
 
+## Estructura del proyecto
+
+- `src/main` gestiona la ventana de Electron y los mensajes entre procesos.
+- `src/renderer` contiene la interfaz y el estado de la sesión activa.
+- `src/services` analiza las imágenes, guarda datos y genera y verifica los tomos.
+- `src/shared` reúne las reglas de edición, portadas y preferencias.
+- `assets` contiene los iconos y las ilustraciones.
+- `tests` contiene las pruebas automatizadas por funcionalidad.
+
 ## Desarrollo
 
 Con Node.js 26 y npm en Windows, ejecuta:
 
 ```sh
 npm ci
-npm test
+npm run check
 npm start
 npm run package
 ```
 
-Para incluir la prueba con WinRAR ejecuta `node test.js --rar`. El ejecutable y sus dependencias quedan en `dist/Tomori-win32-x64`. Para distribuir la aplicación se necesita la carpeta completa. Las pruebas generan imágenes sintéticas.
+El comando `npm run check` ejecuta ESLint, comprueba el formato con Prettier y ejecuta las pruebas. Para aplicar el formato usa `npm run format`.
+
+Para incluir la prueba con WinRAR ejecuta `npm run test:rar`. El ejecutable y sus dependencias quedan en `dist/Tomori-win32-x64`. Para distribuir la aplicación se necesita la carpeta completa. Las pruebas generan imágenes sintéticas.
 

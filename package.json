@@ -1,19 +1,28 @@
 {
   "name": "tomori",
   "version": "0.9.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Aplicación de escritorio para preparar y exportar mangas en CBZ y CBR.",
+  "main": "src/main/index.js",
   "scripts": {
-    "test": "node test.js",
     "start": "electron .",
-    "package": "electron-packager . Tomori --out=dist --ignore=test.js --overwrite --asar.unpackDir=node_modules/@img --icon=lantern.ico"
+    "test": "node --test tests/*.test.js",
+    "test:rar": "node --test tests/*.test.js",
+    "lint": "eslint src/main src/shared src/services tests scripts && node scripts/lint-renderer.js",
+    "format": "prettier --write src tests scripts eslint.config.js",
+    "format:check": "prettier --check src tests scripts eslint.config.js",
+    "check": "npm run lint && npm run format:check && npm test",
+    "package": "electron-packager . Tomori --out=dist --ignore=\"^/(tests|scripts|docs|eslint.config.js|.prettierrc|.gitignore|.github|README.md|package-lock.json)\" --overwrite --asar.unpackDir=node_modules/@img --icon=assets/icons/lantern.ico"
   },
   "keywords": [],
-  "author": "",
+  "author": "Izaya1024",
   "type": "commonjs",
   "devDependencies": {
     "@electron/packager": "^20.3.1",
-    "electron": "^45.8.3"
+    "@eslint/js": "^10.0.1",
+    "electron": "^45.8.3",
+    "eslint": "^10.17.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^6.0.2",
