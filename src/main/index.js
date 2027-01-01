@@ -1,3 +1,4 @@
+const { windowBounds } = require('./bounds')
 const I18n = require('../shared/i18n')
 const { app, BrowserWindow, dialog, shell, screen, Notification } = require('electron')
 const path = require('node:path'),
@@ -20,28 +21,12 @@ else {
       const prefs = store.settings()
       I18n.use(prefs.language)
       const layout = store.read('ventana', {}) || {}
-      const bounds = { width: 1300, height: 840 }
-      if (prefs.windowSize && Number.isInteger(layout.width) && Number.isInteger(layout.height)) {
-        bounds.width = Math.max(930, layout.width)
-        bounds.height = Math.max(680, layout.height)
-      }
-      if (
-        prefs.position &&
-        Number.isInteger(layout.x) &&
-        Number.isInteger(layout.y) &&
-        screen
-          .getAllDisplays()
-          .some(
-            ({ workArea: r }) =>
-              layout.x >= r.x &&
-              layout.x < r.x + r.width - 80 &&
-              layout.y >= r.y &&
-              layout.y < r.y + r.height - 50,
-          )
-      ) {
-        bounds.x = layout.x
-        bounds.y = layout.y
-      }
+      const bounds = windowBounds(
+        layout,
+        prefs,
+        screen.getAllDisplays(),
+        screen.getPrimaryDisplay(),
+      )
       const win = new BrowserWindow({
         icon: path.join(__dirname, '../../assets/icons/lantern.png'),
         show: !process.argv.includes('--smoke-test'),
@@ -49,8 +34,7 @@ else {
         titleBarOverlay: { color: '#1f1e39', symbolColor: '#fff0d7', height: 59 },
         autoHideMenuBar: true,
         ...bounds,
-        minWidth: 930,
-        minHeight: 680,
+
         backgroundColor: '#1f1e39',
         webPreferences: {
           contextIsolation: true,
