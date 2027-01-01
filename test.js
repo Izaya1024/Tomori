@@ -32,6 +32,17 @@ async function test(){
  const s=scan(root),c=s.chapters[0],progress=()=>{}
  assert.equal(c.n,'182.1')
  assert.equal(c.pages.length,2)
+ const {preflight,gaps}=require('./preflight')
+ assert.equal(gaps(c).length,1)
+ assert.equal(gaps({pages:['portada.jpg','a01.png','b04.jpg']}).length,0)
+ const config=require('./preferences').defaults
+ const check=await preflight([{title:'Uno',chapters:[c],cover:p.join(root,'missing.jpg')}],[],[],config)
+ assert.equal(check.estimates[0].converted,1)
+ assert.equal(check.estimates[0].pages,2)
+ assert.deepEqual(check.missing,['Uno'])
+ assert.equal(check.errors.length,0)
+ const broken=await preflight([{title:'Uno',chapters:[{n:'1',pages:[p.join(src,'ComicInfo.xml')]}]}],[],[],config)
+ assert.equal(broken.errors.length,1)
  const matches=await detect(c.pages,refs,8,progress)
  assert.deepEqual(matches.map(m=>m.file),[p.join(src,'2.jpg')])
  for(const format of process.argv.includes('--rar')?['cbz','cbr']:['cbz']){
@@ -47,6 +58,27 @@ async function test(){
  assert.equal((await sharp(pagePath).metadata()).format,'jpeg')
  assert.equal(decoded.info.width,100)
  assert.equal(decoded.info.height,120)
+ const verify=require('./verify').verify
+ const target=p.join(dest,'Tomo 1.'+format)
+ const expected=[p.join(p.dirname(pagePath),'0000.jpg'),pagePath]
+ await verify(target,p.dirname(p.dirname(pagePath)),expected,false)
+ await assert.rejects(verify(target,p.dirname(p.dirname(pagePath)),[pagePath],false))
+ const bad=p.join(root,'Dañado.'+format)
+ const corrupt=Buffer.from(archive)
+ corrupt[Math.floor(archive.length/2)]^=1
+ fs.writeFileSync(bad,corrupt)
+ await assert.rejects(verify(bad,p.dirname(p.dirname(pagePath)),expected))
+ const multi=await build(root,'Descartes',[{title:'Uno',chapters:[c]},{title:'Dos',chapters:[{...c,n:'183'}]}],[c.pages[0]],format,progress)
+ assert.equal(fs.readdirSync(p.join(multi,'Papelera','Créditos')).length,2)
+ const abort=new AbortController()
+ const pair=[{title:'Uno',chapters:[c]},{title:'Dos',chapters:[{...c,n:'183'}]}]
+ const partial=await build(root,'Cancelar',pair,[],format,n=>{if(n===3)abort.abort()},{signal:abort.signal,partial:true})
+ assert.deepEqual(partial.completed.map(b=>b.title),['Uno'])
+ assert.deepEqual(fs.readdirSync(partial.out),['Uno.'+format])
+ const kept=fs.readFileSync(p.join(partial.out,'Uno.'+format))
+ await build(root,p.basename(partial.out),pair.slice(1),[],format,progress,{overwrite:true})
+ assert.deepEqual(kept,fs.readFileSync(p.join(partial.out,'Uno.'+format)))
+ assert.ok(fs.existsSync(p.join(partial.out,'Dos.'+format)))
  const original = fs.readFileSync(c.pages[0])
  const copy = await build(root,'Copia',[{title:'Tomo 1',chapters:[c]}],[],format,progress,{keepFolders:true,trash:[[c.pages[1],'Páginas duplicadas']]})
  assert.deepEqual(fs.readFileSync(p.join(copy,'Tomo 1','Capítulo 182.1','0001.jpg')),original)

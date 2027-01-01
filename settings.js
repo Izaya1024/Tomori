@@ -63,6 +63,9 @@ const clearMemory = button(panels.Limpieza.section,'Borrar decisiones guardadas'
     libraryInfo.textContent = 'Se borrarán al guardar los cambios.'
   }
 })
+field('Exportación','alwaysReview','Mostrar la revisión también cuando no haya avisos')
+field('Exportación','fullCheck','Verificación completa de integridad y JPEG')
+el(panels.Exportación.section,'small','La verificación básica comprueba la estructura y el orden de las páginas.')
 field('Exportación','format','Formato',[['CBZ','CBZ'],['CBR','CBR']])
 field('Exportación','quality','Calidad JPG',{type:'range',min:1,max:100})
 const quality = el(fields.quality.parentElement,'output')

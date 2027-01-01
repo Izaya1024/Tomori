@@ -20,7 +20,17 @@ Selecciona varias carpetas con Ctrl+clic o arrástralas a Tomori. También puede
 
 En «Series» puedes editar cada manga, abrir su carpeta, repetir el análisis o quitarlo de la sesión. Cada serie mantiene sus propios tomos, decisiones, portadas y formato. Ctrl+E exporta la serie activa. Ctrl+Mayús+E abre la selección de series.
 
-Marca las series que quieras y pulsa «Exportar selección». El destino es común y cada serie tiene su propia carpeta. Revisa las advertencias juntas antes de empezar. La cola avanza en orden y puedes detenerla al acabar la serie actual. Los conflictos de archivos se resuelven según las preferencias de cada serie. Al terminar puedes reintentar las pendientes.
+Marca las series que quieras y pulsa «Exportar selección». El destino es común y cada serie tiene su propia carpeta. Revisa las advertencias juntas antes de empezar. La cola avanza en orden. Puedes cancelar incluso durante un tomo. Los conflictos de archivos se resuelven según las preferencias de cada serie. Al terminar puedes reintentar solo los tomos pendientes desde el resumen.
+
+## Revisión y verificación
+
+Al exportar, Tomori comprueba las imágenes originales, la numeración, las portadas y el espacio de destino. Busca saltos entre nombres con un prefijo común y números finales antes de aplicar descartes. Un salto es una pista que puedes revisar en el visor. Si falta una portada externa puedes aceptar el uso de la primera página. Los errores de una serie permiten continuar con las demás.
+
+La revisión aparece si hay incidencias. Para verla siempre activa la opción en Preferencias → Exportación. El tamaño de cada tomo se estima con los JPEG originales y una muestra de hasta cuatro conversiones por tomo. El espacio necesario también considera los archivos temporales, las carpetas adicionales y la papelera. El tamaño real puede variar.
+
+Cada tomo se prepara por separado. La verificación básica contrasta la lista de archivos y su orden con las páginas previstas. La completa, activa por defecto, también comprueba los JPEG preparados, el contenido y CRC del CBZ o la integridad del CBR mediante WinRAR. El tomo se publica solo tras superar las comprobaciones. Al cancelar, la operación en curso puede tardar unos segundos en detenerse. Los tomos terminados se conservan y el temporal incompleto se elimina.
+
+El resumen indica cuánto ocupan los archivos finales y cuántas imágenes se convirtieron o descartaron. «Guardar informe» permite elegir dónde escribir el TXT. El informe incluye rutas locales.
 
 ## Preferencias y última sesión
 

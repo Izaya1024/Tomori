@@ -22,13 +22,30 @@ function canReplace(target, books) {
   }))
 }
 
-function publish(staging, target, format) {
+function publish(staging, target, format, session={}) {
   const moved = []
   let backup
   try {
     for (const name of fs.readdirSync(staging)) {
       const source = path.join(staging,name)
       let dest = path.join(target,name)
+      if (name==='Papelera' && session.bin && fs.lstatSync(source).isDirectory()) {
+        for (const category of fs.readdirSync(source)) {
+          const from=path.join(source,category)
+          const to=path.join(session.bin,category)
+          fs.mkdirSync(to,{recursive:true})
+          for (const chapter of fs.readdirSync(from)) {
+            const src=path.join(from,chapter)
+            const dst=path.join(to,chapter)
+            if (fs.existsSync(dst)) throw Error('Carpeta de descartes repetida · '+chapter)
+            fs.renameSync(src,dst)
+            moved.push({source:src,dest:dst})
+          }
+          fs.rmdirSync(from)
+        }
+        fs.rmdirSync(source)
+        continue
+      }
       if (fs.existsSync(dest)) {
         const archive = name.endsWith('.'+format) && fs.lstatSync(source).isFile() && fs.lstatSync(dest).isFile()
         if (archive) {
@@ -40,12 +57,16 @@ function publish(staging, target, format) {
         }
       }
       fs.renameSync(source,dest)
+      if (name==='Papelera') session.bin=dest
       moved.push({source,dest})
     }
     fs.rmdirSync(staging)
     return target
   } catch (error) {
-    for (const {source,dest} of moved.reverse()) fs.renameSync(dest,source)
+    for (const {source,dest} of moved.reverse()) {
+      fs.mkdirSync(path.dirname(source),{recursive:true})
+      fs.renameSync(dest,source)
+    }
     if (backup) {
       for (const name of fs.readdirSync(backup)) fs.renameSync(path.join(backup,name),path.join(target,name))
       fs.rmdirSync(backup)

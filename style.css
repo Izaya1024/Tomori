@@ -215,3 +215,12 @@ aside .format{margin-top:18px}
 #results:empty{display:none}
 
 .seriesRow select{width:66px}
+
+#exportProgress{width:min(760px,94vw);padding-top:20px;outline:none}
+#exportProgress #controls{flex-wrap:wrap;padding:18px 0 0}
+.checkBlock{background:var(--bg);border-radius:16px;margin:8px 0;padding:14px 18px}
+.checkBlock>strong{display:block;margin-bottom:8px}
+.checkLine{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0}
+.checkLine button{flex-shrink:0;height:34px;font-size:14px}
+.checkWarning{color:var(--gold)}
+.checkError{color:#ffabb4}

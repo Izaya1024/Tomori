@@ -10,7 +10,7 @@ function updateTotals() {
   $('selectAll').checked=selectedJobs.length===jobs.length
   $('selectAll').indeterminate=selectedJobs.length>0 && selectedJobs.length<jobs.length
   $('totals').textContent=selectedJobs.length+' de '+jobs.length+' series · '+bookCount(selectedJobs.reduce((n,j)=>n+j.books.length,0))
-  $('runBatch').disabled=!selectedJobs.length || selectedJobs.some(j=>j.waiting || j.error)
+  $('runBatch').disabled=!selectedJobs.length || selectedJobs.some(j=>j.waiting)
   $('destinationLabel').textContent=outputRoot || (preferences.destination==='fixed'?preferences.directory:
     preferences.destination==='last'?'Último destino':'Elegir destino al exportar')
 }
@@ -98,104 +98,11 @@ function inspectJob(j) {
   const {trash,groups:copies}=coverPlan(j.books,j.candidates,j.skip,j.config.dedup)
   const empty=j.books.flatMap(b=>b.chapters).find(c=>c.pages.every(f=>j.skip.has(f)||trash.has(f)))
   const error=Volumes.validate(j.books) || (empty && 'Capítulo vacío · '+empty.n)
-  if (error) throw Error(j.series.name+' · '+error)
+
   const notes=[...j.notes]
   if (!j.analyzed) notes.push('Sin análisis automático')
   if (j.config.unassigned && Volumes.free(j.series.chapters,j.books).length) notes.push('Se omitirán capítulos sin asignar')
   if (j.groups.some(g=>g.pending)) notes.push('Se conservarán los créditos pendientes')
   if (copies.some(g=>(!g.automatic || !g.identical) && g.items.some(i=>g.book.decisions?.[i.file]===undefined))) notes.push('Hay duplicados por revisar')
-  return {j,trash:[...trash],notes,counts:j.books.map(b=>pages(b).length)}
+  return {j,trash:[...trash],notes,error}
 }
-const transfer=$('exportProgress')
-let stopRequested=false
-let running
-transfer.oncancel=e=>{if (exporting) e.preventDefault()}
-api.progress((done,total)=>{
-  if (!running) return
-  const {start,counts}=running
-  let left=done,index=0
-  while (index<counts.length-1 && left>counts[index]) left-=counts[index++]
-  $('meter').max=total
-  $('meter').value=done
-  const elapsed=Math.floor((Date.now()-start)/1000)
-  $('estimate').textContent='Tomo '+(index+1)+' de '+counts.length+' · '+done+' / '+total+' páginas · '+elapsed+' s'+
-    (done && elapsed?' · Quedan aprox. '+Math.ceil(elapsed*(total-done)/done)+' s en esta serie':'')
-})
-
-async function exportJobs(selection,batch) {
-  if (exporting || !selection.length || selection.some(j=>!j || j.waiting || j.error)) return
-  const results=$('results'), controls=$('controls')
-  try {
-    const tasks=selection.map(inspectJob)
-    const warnings=tasks.filter(t=>t.notes.length).map(t=>t.j.series.name+' · '+t.notes.join(' · '))
-    if (warnings.length && !confirm(warnings.join('\n')+'\n\n¿Continuar con la exportación?')) return
-    const root=(batch && outputRoot) || await api.chooseRoot(batch?preferences:selection[0].config)
-    if (!root) return
-    if (batch) outputRoot=root
-    updateTotals()
-    exporting=true
-    stopRequested=false
-    results.replaceChildren()
-    controls.replaceChildren()
-    $('meter').hidden=false
-    transfer.showModal()
-    button(controls,'Minimizar',()=>api.minimize())
-    const stop=button(controls,'Detener tras esta serie',()=>{
-      stopRequested=true
-      stop.disabled=true
-      stop.textContent='Deteniendo al terminar…'
-    })
-    const completed=[],retry=[],used=new Set()
-    for (const [i,{j,trash,counts}] of tasks.entries()) {
-      const name=j.series.name
-      if (stopRequested) {
-        retry.push(j)
-        el(results,'p',name+' · Sin procesar')
-        continue
-      }
-      $('operation').textContent=(i+1)+' / '+tasks.length+' · '+name
-      $('meter').removeAttribute('value')
-      $('estimate').textContent='Preparando tomos…'
-      running={counts,start:Date.now()}
-      try {
-        const key=name.toLowerCase()
-        const out=await api.build(name,j.books,[...j.skip],j.config.format.toLowerCase(),{
-          preferences:j.config,keepFolders:j.config.folders,trash,destination:root,copy:used.has(key)})
-        if (!out) {
-          stopRequested=true
-          retry.push(j)
-          el(results,'p',name+' · Cancelada')
-        } else {
-          used.add(key)
-          used.add(out.split(/[\\/]/).at(-1).toLowerCase())
-          completed.push(out)
-          el(results,'p',name+' · '+bookCount(j.books.length)+' · '+out)
-        }
-      } catch (error) {
-        retry.push(j)
-        el(results,'p',name+' · '+error.message)
-        if (!preferences.continueErrors) stopRequested=true
-      }
-    }
-    running=null
-    const message='Series exportadas · '+completed.length+' de '+tasks.length
-    $('operation').textContent=message
-    $('estimate').textContent=retry.length?retry.length+' pendientes':'Exportación finalizada'
-    $('meter').hidden=true
-    controls.replaceChildren()
-    const folder=completed.length?(batch?root:completed[0]):null
-    if (folder) button(controls,'Abrir carpeta',()=>api.reveal(folder))
-    if (retry.length) button(controls,'Reintentar pendientes',()=>{transfer.close();exportJobs(retry,batch)})
-    button(controls,'Cerrar',()=>transfer.close()).className='red'
-    say(message)
-    await api.finish(folder,message)
-  } catch (error) { alert(error.message) }
-  finally {
-    exporting=false
-    running=null
-    analyzeNext()
-  }
-}
-
-$('runBatch').onclick=()=>exportJobs(chosenJobs(),true)
-$('export').onclick=()=>exportJobs([focused],false)

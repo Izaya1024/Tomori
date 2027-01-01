@@ -1,15 +1,26 @@
 const sharp = require('sharp')
+const fs = require('node:fs/promises')
 
 const SIDE = 16
 const EDGE = 4
 
+const thumbnails = new Map()
+function cachedImage(file,stat) {
+  return thumbnails.get([file,stat.size,stat.mtimeMs].join('|'))
+}
 async function describe(page) {
-  const image = sharp(page.file)
-  const { width, height } = await image.metadata()
+  const stat=await fs.stat(page.file)
+  const key=[page.file,stat.size,stat.mtimeMs].join('|')
+  if (thumbnails.has(key)) return {...page,...thumbnails.get(key)}
+  const image = sharp(page.file,{failOn:"warning"})
+  const { width, height, format } = await image.metadata()
   const pixels = await image.flatten({ background: 'white' }).resize(SIDE, SIDE, {
     fit: 'fill'
   }).toColourspace('srgb').raw().toBuffer()
-  return { ...page, width, height, ratio: width / height, pixels }
+  const data={width,height,format,ratio:width/height,pixels}
+  if (thumbnails.size>=6000) thumbnails.delete(thumbnails.keys().next().value)
+  thumbnails.set(key,data)
+  return {...page,...data}
 }
 
 function similar(a, b, tolerance) {
@@ -92,4 +103,4 @@ function classify(pages, memory = {}) {
   }
   return results.sort((a, b) => Number(b.pending) - Number(a.pending))
 }
-module.exports = { features, classify, signature, cluster }
+module.exports = { cachedImage, features, classify, signature, cluster }

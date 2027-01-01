@@ -20,15 +20,42 @@ app.whenReady().then(()=>{
  }
  const win=new BrowserWindow({icon:path.join(__dirname,'lantern.png'),show:!process.argv.includes('--smoke-test'),titleBarStyle:'hidden',titleBarOverlay:{color:'#1f1e39',symbolColor:'#fff0d7',height:59},autoHideMenuBar:true,...bounds,minWidth:930,minHeight:680,backgroundColor:'#1f1e39',webPreferences:{preload:path.join(__dirname,'bridge.js')}})
  let busy = false
+ let controller
+ let closeAfterCancel=false
+ ipcMain.handle('cancel',()=>controller?.abort())
+ ipcMain.handle('space',async(_,dir)=>{
+   const {bavail,bsize}=await fs.promises.statfs(dir)
+   return bavail*bsize
+ })
+ ipcMain.handle('report',async(_,text)=>{
+   const {filePath}=await dialog.showSaveDialog(win,{defaultPath:'Informe Tomori.txt',filters:[{name:'Texto',extensions:['txt']}]})
+   if (!filePath) return false
+   await fs.promises.writeFile(filePath,text,'utf8')
+   return true
+ })
+ ipcMain.handle('preflight',async(_,books,skip,trash,config)=>{
+   controller=new AbortController()
+   try {
+     return await require('./preflight').preflight(books,skip,trash,Preferences.validate(config),controller.signal,progress)
+   } finally {controller=null}
+ })
  let unsaved = false
  ipcMain.on('pending',(_,value)=>{unsaved=Boolean(value)})
  let saveError = false
  if (!smoke && prefs.windowSize && layout.maximized) win.maximize()
  win.on('close',event => {
    if (smoke) return
+   if (busy) {
+     event.preventDefault()
+     if (!store.settings().confirmClose || dialog.showMessageBoxSync(win,{message:'¿Cancelar la exportación y cerrar Tomori?',buttons:['Volver','Cancelar y cerrar']})===1) {
+       closeAfterCancel=true
+       controller.abort()
+     }
+     return
+   }
    const pending = win.webContents.isDestroyed() ? false : unsaved
-   if ((busy || saveError || pending) && store.settings().confirmClose &&
-       dialog.showMessageBoxSync(win,{message:busy?'Hay una exportación en curso. ¿Cerrar de todas formas?':saveError?'No se guardó la sesión. ¿Cerrar de todas formas?':'Hay cambios sin aplicar. ¿Cerrar de todas formas?',buttons:['Volver','Cerrar']}) !== 1) {
+   if ((saveError || pending) && store.settings().confirmClose &&
+       dialog.showMessageBoxSync(win,{message:saveError?'No se guardó la sesión. ¿Cerrar de todas formas?':'Hay cambios sin aplicar. ¿Cerrar de todas formas?',buttons:['Volver','Cerrar']}) !== 1) {
      event.preventDefault()
      return
    }
@@ -138,11 +165,16 @@ app.whenReady().then(()=>{
   const dir=options.destination
   if (!fs.statSync(dir).isDirectory()) throw Error('Destino no disponible.')
   store.write('rutas',{...last,output:dir})
+  if (options.resume && path.dirname(options.resume)===path.resolve(dir) && fs.existsSync(options.resume)) {
+    series=path.basename(options.resume)
+    options.copy=false
+  }
   const target=path.join(dir,series)
   let overwrite=false
-  if(!options.copy && fs.existsSync(target) && config.conflict!=='copy'){
+  if(!options.copy && fs.existsSync(target) && (config.conflict!=='copy' || options.resume===target)){
     const safe=require('./output').canReplace(target,books)
-    if(config.conflict==='replace' && safe) overwrite=true
+    const continuing=options.resume===target && books.every(b=>!fs.existsSync(path.join(target,b.title+'.'+format)))
+    if((config.conflict==='replace' || continuing) && safe) overwrite=true
     else {
       const buttons=['Cancelar','Crear copia numerada']
       if(safe) buttons.push('Reemplazar con respaldo')
@@ -151,11 +183,18 @@ app.whenReady().then(()=>{
       overwrite=choice===2
     }
   }
+  controller=new AbortController()
   busy=true
   try {
-    const out=await core.build(dir,series,books,skip,format,progress,{...options,quality:config.quality,bin:config.trash,overwrite})
-    return out
-  } finally { busy=false }
+    return await core.build(dir,series,books,skip,format,progress,{
+      ...options,quality:config.quality,bin:config.trash,overwrite,
+      partial:true,full:store.settings().fullCheck,signal:controller.signal
+    })
+  } finally {
+    busy=false
+    controller=null
+    if (closeAfterCancel) setImmediate(()=>win.close())
+  }
  })
  if(process.argv.includes('--smoke-test')){
   const timer=setTimeout(()=>app.exit(2),12000)

@@ -2,7 +2,7 @@ const Preferences = (() => {
   const formats = ['Tomo {numero}', 'Tomo {numero:02}', 'Tomo {numero:03}', 'Volumen {numero}',
     '{manga} - Tomo {numero}', '{manga} - Tomo {numero:02}']
   const defaults = Object.freeze({
-    autoAnalyze:true, continueErrors:true, size:10, first:1, mode:0, pattern:formats[0], gaps:true, unassigned:true,
+    alwaysReview:false, fullCheck:true, autoAnalyze:true, continueErrors:true, size:10, first:1, mode:0, pattern:formats[0], gaps:true, unassigned:true,
     windowSize:true, position:true, lastFolder:true, sidebar:true, openOutput:true,
     notify:true, confirmClose:true, credits:true, memory:true, tolerance:8,
     dedup:true, replace:true, interiors:true, trash:true, format:'CBZ', quality:94,
