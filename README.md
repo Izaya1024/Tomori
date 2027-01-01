@@ -10,7 +10,7 @@
   <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=descargas" alt="Descargas de los archivos de todas las versiones"></a>
 </p>
 
-<p align="center">Convierte capítulos de Mihon en tomos CBZ y CBR para tu lector electrónico.</p>
+<p align="center">Crea tomos CBZ y CBR con capítulos de Mihon o de cualquier fuente con una estructura de carpetas similar.</p>
 <p align="center">
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-es.svg" width="256" alt="Descargar Tomori para Windows x64"></a><br>
   Windows x64 · Versión portable
@@ -50,6 +50,8 @@ Para leer en un Nabuk Aurora los capítulos descargados desde Mihon, tenía que 
 
 ## Tu primer tomo
 
+**¿Tus mangas vienen de otra fuente?** Abre la carpeta de la serie. Cada capítulo debe tener su propia carpeta numerada, por ejemplo `001`, `Capítulo 2 - La partida` o `Ch. 2.5`. Coloca las imágenes directamente dentro y numéralas en orden de lectura (`001.webp`, `002.jpg`). Si vienen comprimidas, extráelas primero. Tomori funciona sin Mihon y sin sus metadatos.
+
 Necesitas **Windows x64**. Tomori se probó en Windows 11. La compatibilidad con Windows 10 sigue pendiente de confirmación. Para CBZ basta con el ZIP de Tomori. Para CBR también necesitas WinRAR con `Rar.exe` en su ubicación predeterminada de Archivos de programa.
 
 1. Descarga el ZIP de Windows de la [última versión](https://github.com/Izaya1024/Tomori/releases/latest), por ejemplo, `Tomori-1.0.0-Windows-x64.zip`. Extrae toda la carpeta y abre `Tomori.exe`.
@@ -65,7 +67,7 @@ Necesitas **Windows x64**. Tomori se probó en Windows 11. La compatibilidad con
 Tomori copia los JPEG originales y convierte **WebP, PNG, GIF, TIFF y AVIF** compatibles a JPEG sin cambiar la resolución. En imágenes animadas o multipágina utiliza la primera imagen. Excluye XML y `.nomedia` de la exportación. También puedes guardar las carpetas JPG junto a los tomos.
 
 <details>
-<summary><strong>Comparar la carpeta de Mihon con el CBZ exportado</strong></summary>
+<summary><strong>Comparar la carpeta de entrada con el CBZ exportado</strong></summary>
 
 En este ejemplo se importa una portada externa. Tomori la coloca al principio del primer capítulo como `0000.jpg`. Si eliges una página del tomo, Tomori la mueve al inicio de la copia exportada.
 
@@ -119,6 +121,8 @@ Tomori procesa tus imágenes en el equipo, sin conexión ni cuenta, y conserva l
 ### Arquitectura
 
 `src/main` gestiona las ventanas y las solicitudes de `src/renderer` a través del puente IPC. Los módulos de `src/services` analizan imágenes, verifican archivos y guardan datos. Las reglas compartidas están en `src/shared` y las traducciones en `src/locales`.
+
+[Arquitectura del sistema](docs/arquitectura.md) · [Decisiones de arquitectura](docs/adr/README.md)
 
 <details>
 <summary><strong>Desarrollo, pruebas y distribución</strong></summary>

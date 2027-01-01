@@ -1,6 +1,29 @@
 # Guía de Tomori
 
-Aplicación de escritorio para Windows x64 que transforma carpetas de capítulos de Mihon en tomos CBZ o CBR. Interfaz en español e inglés, creada con Electron, Sharp y yazl.
+Aplicación de escritorio para Windows x64 que transforma capítulos de Mihon y de otras fuentes con una estructura de carpetas similar en tomos CBZ o CBR. Interfaz en español e inglés, creada con Electron, Sharp y yazl.
+
+## Preparar una serie de cualquier fuente
+
+Tomori lee carpetas locales. Puedes organizar las imágenes a mano, usar una descarga de Mihon o extraer los capítulos de otra aplicación. No necesitas instalar Mihon, crear archivos XML ni añadir `.nomedia`.
+
+```text
+Mi serie/
+├── 001/
+│   ├── 001.jpg
+│   └── 002.webp
+├── Chapter 2 - La partida/
+│   └── 001.png
+└── Capítulo 2,5/
+    └── 001.jpg
+```
+
+Selecciona `Mi serie`. Los capítulos aparecerán como 1, 2 y 2.5. Si la carpeta seleccionada no contiene capítulos reconocibles, Tomori también busca series un nivel más abajo.
+
+- Guarda una imagen por página directamente dentro de cada capítulo. Extrae los archivos comprimidos y separa los documentos multipágina en imágenes antes de importar.
+- Usa números únicos. `001` y `Capítulo 1` se interpretan como el mismo capítulo. Una carpeta sin número reconocible se omite.
+- Numera las páginas en orden de lectura. Si un capítulo numerado no contiene imágenes compatibles, añade las páginas o mueve esa carpeta fuera de la serie antes de exportar.
+
+[Cómo se detectan y procesan las series](arquitectura.md)
 
 ## Uso
 

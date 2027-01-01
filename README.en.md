@@ -10,7 +10,7 @@
   <a href="https://github.com/Izaya1024/Tomori/releases"><img src="https://img.shields.io/github/downloads/Izaya1024/Tomori/total?style=flat&amp;labelColor=1F1E39&amp;color=FFB570&amp;label=downloads" alt="Asset downloads across all releases"></a>
 </p>
 
-<p align="center">Turn Mihon chapters into CBZ and CBR volumes for your e-reader.</p>
+<p align="center">Build CBZ and CBR volumes from Mihon or any source that uses a similar folder layout.</p>
 <p align="center">
   <a href="https://github.com/Izaya1024/Tomori/releases/latest"><img src="docs/brand/download-en.svg" width="256" alt="Download Tomori for Windows x64"></a><br>
   Windows x64 · Portable build
@@ -50,6 +50,8 @@ Getting chapters from Mihon onto my Nabuk Aurora meant converting WebP images, r
 
 ## Your first volume
 
+**Using another source?** Open the series folder. Give each chapter its own numbered folder, such as `001`, `Chapter 2 - Departure` or `Ch. 2.5`. Place page images directly inside, in reading order (`001.webp`, `002.jpg`). Extract archives first. Tomori needs neither Mihon nor its metadata.
+
 You'll need **Windows x64**. Tomori has been tested on Windows 11. Windows 10 compatibility is still unconfirmed. CBZ works out of the box. CBR also requires WinRAR with `Rar.exe` in its default Program Files location.
 
 1. Download the Windows ZIP from the [latest release](https://github.com/Izaya1024/Tomori/releases/latest), for example `Tomori-1.0.0-Windows-x64.zip`. Extract the entire folder and open `Tomori.exe`.
@@ -65,7 +67,7 @@ You'll need **Windows x64**. Tomori has been tested on Windows 11. Windows 10 co
 Tomori copies existing JPEGs and converts supported **WebP, PNG, GIF, TIFF and AVIF** images to JPEG at their original resolution. For animations or multi-page files, it uses the first frame or page. XML and `.nomedia` stay out of the export. You can also save the JPEG folders alongside your volumes.
 
 <details>
-<summary><strong>Compare a Mihon folder with the exported CBZ</strong></summary>
+<summary><strong>Compare an input folder with the exported CBZ</strong></summary>
 
 This example uses an external cover. Tomori places it first in the first chapter as `0000.jpg`. If you choose a page from the volume, Tomori moves it to the front of the exported copy.
 
@@ -119,6 +121,8 @@ Tomori processes images locally, works offline without an account and leaves you
 ### Architecture
 
 `src/main` manages windows and handles requests from `src/renderer` through the IPC bridge. Modules in `src/services` analyze images, verify archives and store data. Shared rules live in `src/shared` and translations in `src/locales`.
+
+[System architecture](docs/architecture.md) · [Architecture decisions](docs/adr/README.en.md)
 
 <details>
 <summary><strong>Development, testing and packaging</strong></summary>
