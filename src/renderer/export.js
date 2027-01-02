@@ -12,6 +12,7 @@ let stopRequested = false
 let running
 
 function showStep(title, subtitle = '') {
+  $('closeSummary').hidden = true
   $('operation').textContent = title
   $('estimate').textContent = subtitle
   results.replaceChildren()
@@ -58,9 +59,28 @@ api.progress((done, total) => {
         : '')
 })
 
-async function checkTasks(selection, root, pending) {
-  const available = await api.space(root)
+function checkSpace(tasks, available) {
   let reserved = 0
+  let insufficient = false
+  for (const task of tasks) {
+    if (task.errors.length) continue
+    const { j } = task
+    let used = reserved
+    for (const row of task.estimates) {
+      if (used + row.bin + 2 * row.bytes > available) {
+        insufficient = true
+        task.errors.push(
+          I18n.text('Espacio insuficiente para ') + row.title + I18n.text(' según la estimación.'),
+        )
+        break
+      }
+      used += row.bin + row.bytes * (j.config.folders ? 2 : 1)
+    }
+    if (!task.errors.length) reserved = used
+  }
+  return insufficient
+}
+async function checkTasks(selection, pending) {
   const tasks = []
   for (const j of selection) {
     if (stopRequested) break
@@ -91,28 +111,15 @@ async function checkTasks(selection, root, pending) {
       task.volumes = volumes.map((b) =>
         check.missing.includes(b.title) ? { ...b, cover: null } : b,
       )
-      let used = reserved
-      for (const row of check.estimates) {
-        if (used + row.bin + 2 * row.bytes > available) {
-          task.errors.push(
-            I18n.text('Espacio insuficiente para ') +
-              row.title +
-              I18n.text(' según la estimación.'),
-          )
-          break
-        }
-        used += row.bin + row.bytes * (j.config.folders ? 2 : 1)
-      }
-      if (!task.errors.length) reserved = used
     } catch (e) {
       task.errors.push(readableError(e.message))
     }
   }
   running = null
-  return { tasks, available }
+  return tasks
 }
 
-function reviewTasks(tasks, available) {
+function reviewTasks(tasks, available = null) {
   const ready = tasks.filter((t) => !t.errors.length)
   const rows = ready.flatMap((t) => t.estimates)
   showStep(
@@ -122,9 +129,8 @@ function reviewTasks(tasks, available) {
       sumField(rows, 'pages') +
       I18n.text(' páginas · ') +
       sizeText(sumField(rows, 'bytes')) +
-      I18n.text(' estimados · ') +
-      sizeText(available) +
-      I18n.text(' libres'),
+      I18n.text(' estimados') +
+      (available === null ? '' : ' · ' + sizeText(available) + I18n.text(' libres')),
   )
   return new Promise((resolve) => {
     function finish(ok) {
@@ -145,6 +151,20 @@ function reviewTasks(tasks, available) {
       const panel = el(results, 'div')
       panel.className = 'checkBlock'
       el(panel, 'strong', j.series.name + ' · ' + j.config.format)
+      for (const note of warnings) if (note.gap) el(panel, 'p', note.text).className = 'chapterGap'
+      if (j.groups.length && !j.error) {
+        const line = el(panel, 'div')
+        const pending = j.groups.some((g) => g.pending)
+        line.className = pending ? 'checkLine checkWarning' : 'checkLine'
+        el(
+          line,
+          'span',
+          pending
+            ? I18n.text('Se conservarán los créditos pendientes')
+            : I18n.text('Páginas separadas') + ' · ' + j.skip.size,
+        )
+        button(line, I18n.text('Revisar créditos'), () => finish({ credits: j }))
+      }
       for (const row of estimates) {
         const line = el(panel, 'div')
         line.className = 'checkLine'
@@ -158,7 +178,9 @@ function reviewTasks(tasks, available) {
       for (const error of errors)
         el(panel, 'p', I18n.text('No se exportará · ') + error).className = 'checkError'
       if (!errors.length && !warnings.length) el(panel, 'small', I18n.text('Sin incidencias'))
-      for (const { text, chapter, action } of warnings) {
+      for (const { text, chapter, action, gap } of warnings) {
+        if (gap) continue
+        if (action === 'check' && !j.error) continue
         const line = el(panel, 'div')
         line.className = 'checkLine checkWarning'
         el(line, 'span', text)
@@ -264,6 +286,8 @@ function summary({ retry, entries, seconds }, batch, root) {
     seconds +
     ' s'
   showStep(title, message)
+  $('closeSummary').hidden = false
+  $('closeSummary').onclick = () => transfer.close()
   const lines = [title, new Date().toLocaleString(I18n.locale), message]
   for (const entry of entries) {
     const { name, format, out, issue, completed } = entry
@@ -282,7 +306,14 @@ function summary({ retry, entries, seconds }, batch, root) {
     el(line, 'strong', label)
     lines.push('', label)
     if (out) {
-      button(line, I18n.text('Abrir'), () => api.reveal(out))
+      button(line, I18n.text('Abrir carpeta'), async () => {
+        try {
+          const error = await api.reveal(out)
+          if (error) notifyProblem(error)
+        } catch (error) {
+          notifyProblem(readableError(error.message))
+        }
+      })
       lines.push(out)
     }
     for (const book of completed)
@@ -321,10 +352,37 @@ function summary({ retry, entries, seconds }, batch, root) {
       transfer.close()
       exportJobs([...retry.keys()], batch, retry, root)
     })
-  button(controls, I18n.text('Finalizar'), () => transfer.close()).className = 'red'
+  if (retry.size) {
+    button(controls, I18n.text('Volver al editor'), () => transfer.close())
+  } else {
+    const next = el(controls, 'div')
+    next.className = 'afterExport'
+    el(next, 'strong', I18n.text('¿Qué quieres hacer ahora?'))
+    button(next, batch ? I18n.text('Ver series abiertas') : I18n.text('Seguir editando'), () => {
+      transfer.close()
+      if (batch) showCollection()
+    }).className = 'red'
+    button(next, I18n.text('Abrir otra serie'), () => {
+      transfer.close()
+      openSeries(false, undefined, true)
+    })
+    if (!batch && focused) {
+      const currentJob = focused
+      button(next, I18n.text('Cerrar serie'), () => {
+        transfer.close()
+        removeJob(currentJob)
+      })
+    }
+  }
   say(message)
   const folder = done.length ? (batch ? root : entries[0].out) : null
   api.finish(folder, title + ' · ' + bookCount(done.length))
+}
+
+async function reviewExportCredits(job) {
+  activate(job)
+  openReview()
+  await new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }))
 }
 
 async function exportJobs(selection, batch, pending, destination) {
@@ -332,25 +390,51 @@ async function exportJobs(selection, batch, pending, destination) {
   exporting = true
   stopRequested = false
   try {
-    const root =
-      destination ||
-      (batch && outputRoot) ||
-      (await api.chooseRoot(batch ? preferences : selection[0].config))
-    if (!root) return
-    if (batch) outputRoot = root
-    updateTotals()
-    showStep(I18n.text('Revisando páginas'))
+    let root = destination || (batch && outputRoot)
     transfer.showModal()
-    allowCancel()
-    const { tasks, available } = await checkTasks(selection, root, pending)
-    if (stopRequested) {
-      say(I18n.text('Revisión cancelada.'))
-      return transfer.close()
+    let returning = false
+    while (true) {
+      showStep(I18n.text('Revisando páginas'))
+      allowCancel()
+      const tasks = await checkTasks(selection, pending)
+      if (stopRequested) {
+        say(I18n.text('Revisión cancelada.'))
+        return transfer.close()
+      }
+      if (
+        returning ||
+        preferences.alwaysReview ||
+        tasks.some((t) => t.errors.length || t.warnings.length || t.j.groups.length)
+      ) {
+        const decision = await reviewTasks(tasks)
+        if (!decision) return
+        if (decision.credits) {
+          await reviewExportCredits(decision.credits)
+          returning = true
+          continue
+        }
+      }
+      showStep(I18n.text('Carpeta de destino'))
+      root ||= await api.chooseRoot(batch ? preferences : selection[0].config)
+      if (!root) {
+        returning = true
+        continue
+      }
+      if (batch) outputRoot = root
+      updateTotals()
+      const available = await api.space(root)
+      if (checkSpace(tasks, available)) {
+        const decision = await reviewTasks(tasks, available)
+        if (!decision) return
+        if (decision.credits) {
+          await reviewExportCredits(decision.credits)
+          returning = true
+          continue
+        }
+      }
+      summary(await executeTasks(tasks, root), batch, root)
+      return
     }
-    if (preferences.alwaysReview || tasks.some((t) => t.errors.length || t.warnings.length)) {
-      if (!(await reviewTasks(tasks, available))) return
-    }
-    summary(await executeTasks(tasks, root), batch, root)
   } catch (error) {
     transfer.close()
     notifyProblem(error.message)

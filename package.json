@@ -1,6 +1,6 @@
 {
   "name": "tomori",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Aplicación de escritorio para preparar y exportar mangas en CBZ y CBR.",
   "main": "src/main/index.js",
   "scripts": {

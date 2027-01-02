@@ -80,11 +80,19 @@ function prepare({ series: s, state }, defaults) {
   }
 }
 function seriesNotes(s, cfg) {
-  const notes = s.ignored.map((d) => I18n.text('Carpeta omitida: ') + d)
-  s.chapters.forEach(({ n }, i) => {
-    if (cfg.gaps && parseInt(n) > parseInt(s.chapters[i - 1]?.n) + 1)
-      notes.push(I18n.text('Salto del capítulo ') + s.chapters[i - 1].n + I18n.text(' al ') + n)
-  })
+  const notes = []
+  if (cfg.gaps)
+    for (let i = 1; i < s.chapters.length; i++) {
+      const start = parseInt(s.chapters[i - 1].n, 10) + 1
+      const end = parseInt(s.chapters[i].n, 10) - 1
+      if (start > end) continue
+      const text =
+        start === end
+          ? I18n.text('Falta el capítulo ') + start
+          : I18n.text('Faltan los capítulos ') + start + '–' + end
+      notes.push({ text, gap: true })
+    }
+  for (const d of s.ignored) notes.push({ text: I18n.text('Carpeta omitida: ') + d })
   return notes
 }
 
@@ -106,6 +114,8 @@ function activate(j) {
 function renderIntro(j) {
   const intro = $('intro')
   intro.replaceChildren()
+  const close = button(intro, I18n.text('Cerrar serie'), () => removeJob(j))
+  close.className = 'closeCurrent'
   el(intro, 'h1', series.name)
   el(
     intro,
@@ -115,7 +125,19 @@ function renderIntro(j) {
       pages(series).length +
       I18n.text(' páginas'),
   )
-  el(intro, 'p', j.notes.join(' · ')).id = 'warning'
+  const warning = el(intro, 'div')
+  warning.id = 'warning'
+  warning.setAttribute('role', 'alert')
+  showChapterWarnings(j, free())
+}
+function showChapterWarnings(j, unassigned) {
+  const messages = j.notes.map((note) => note.text)
+  if (j.config.unassigned && unassigned.length)
+    messages.push(I18n.text('Sin asignar') + ' · ' + unassigned.map((c) => c.n).join(', '))
+  const warning = $('warning')
+  if (!warning) return
+  const text = messages.join(' · ')
+  if (warning.textContent !== text) warning.textContent = text
 }
 
 function refreshCollection() {
@@ -149,7 +171,9 @@ async function analyzeNext() {
   j.waiting = false
   analyzing = null
   $('queueNote').textContent = ''
-  if (!focused && !j.error) {
+  if (j === preferred && focused && !j.error && collection.open) {
+    activate(j)
+  } else if (!focused && !j.error) {
     const reopen = collection.open && jobs.length > 1
     activate(j)
     if (reopen) collection.showModal()
@@ -165,7 +189,7 @@ api.analysis((a, b) => {
       I18n.text('Analizando…') + ' ' + analyzing.series.name + ' · ' + a + ' / ' + b
 })
 
-async function openSeries(resume = false, paths) {
+async function openSeries(resume = false, paths, switchToNew = false) {
   try {
     const result = resume ? await api.resume() : await api.scan(paths)
     if (!result) return
@@ -198,11 +222,17 @@ async function openSeries(resume = false, paths) {
     if (!fresh.length) return say(I18n.text('Las series seleccionadas ya están abiertas.'))
     jobs.push(...fresh)
     $('recent').hidden = true
-    if (!focused) {
-      preferred = jobs[result.index] || jobs[0]
+    if (switchToNew && fresh.length === 1) {
+      preferred = fresh[0]
       if (!preferred.waiting) activate(preferred)
+      else showCollection()
+    } else {
+      if (!focused) {
+        preferred = jobs[result.index] || jobs[0]
+        if (!preferred.waiting) activate(preferred)
+      }
+      if (jobs.length > 1 || !focused) showCollection()
     }
-    if (jobs.length > 1 || !focused) showCollection()
     saveSession()
     refreshCollection()
     analyzeNext()

@@ -101,7 +101,7 @@ test('Conversión, verificación y recuperación de tomos', async () => {
         { keepFolders: true },
       )
       const archive = fs.readFileSync(p.join(dest, 'Tomo 1.' + format))
-      assert(fs.existsSync(p.join(dest, 'Papelera', 'Créditos', 'Capítulo 182.1', '2.jpg')))
+      assert(fs.existsSync(p.join(dest, 'Papelera', 'Créditos', 'Capítulo 182.1 - 2.jpg')))
       const first = fs.readFileSync(p.join(dest, 'Tomo 1', 'Capítulo 182.1', '0000.jpg'))
       assert.equal((await sharp(first).metadata()).format, 'jpeg')
       if (format === 'cbz')
@@ -136,7 +136,13 @@ test('Conversión, verificación y recuperación de tomos', async () => {
         format,
         progress,
       )
-      assert.equal(fs.readdirSync(p.join(multi, 'Papelera', 'Créditos')).length, 2)
+      const bin = p.join(multi, 'Papelera', 'Créditos')
+      assert.deepEqual(fs.readdirSync(bin).sort(), [
+        'Capítulo 182.1 - 2.jpg',
+        'Capítulo 183 - 2.jpg',
+      ])
+      for (const file of fs.readdirSync(bin))
+        assert.deepEqual(fs.readFileSync(p.join(bin, file)), fs.readFileSync(c.pages[0]))
       const abort = new AbortController()
       const pair = [
         { title: 'Uno', chapters: [c] },
@@ -179,7 +185,7 @@ test('Conversión, verificación y recuperación de tomos', async () => {
         original,
       )
       assert(
-        fs.existsSync(p.join(copy, 'Papelera', 'Páginas duplicadas', 'Capítulo 182.1', '10.webp')),
+        fs.existsSync(p.join(copy, 'Papelera', 'Páginas duplicadas', 'Capítulo 182.1 - 10.webp')),
       )
       const only = await build(
         root,
@@ -193,5 +199,25 @@ test('Conversión, verificación y recuperación de tomos', async () => {
     }
   } finally {
     await fs.promises.rm(root, { recursive: true, force: true, maxRetries: 3 })
+  }
+})
+
+test('La papelera conserva ambos descartes si coinciden los nombres', () => {
+  const { publish } = require('../src/services/output')
+  const root = fs.mkdtempSync(p.join(require('node:os').tmpdir(), 'tomori-bin-'))
+  try {
+    const session = {}
+    for (const value of ['uno', 'dos']) {
+      const stage = p.join(root, value)
+      const dir = p.join(stage, 'Papelera', 'Portadas repetidas')
+      fs.mkdirSync(dir, { recursive: true })
+      fs.writeFileSync(p.join(dir, 'Capítulo 1 - 001.webp'), value)
+      publish(stage, root, 'cbz', session)
+    }
+    const dir = p.join(root, 'Papelera', 'Portadas repetidas')
+    assert.equal(fs.readFileSync(p.join(dir, 'Capítulo 1 - 001.webp'), 'utf8'), 'uno')
+    assert.equal(fs.readFileSync(p.join(dir, 'Capítulo 1 - 001 (2).webp'), 'utf8'), 'dos')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
   }
 })

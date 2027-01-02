@@ -142,9 +142,10 @@ async function build(root, series, books, skip, format, progress, options = {}) 
               continue
             }
             const category = categories.has(trash.get(src)) ? trash.get(src) : 'Créditos'
-            const dest = p.join(stage, 'Papelera', category, folder, p.basename(src))
-            fs.mkdirSync(p.dirname(dest), { recursive: true })
-            fs.copyFileSync(src, dest)
+            const bin = p.join(stage, 'Papelera', category)
+            fs.mkdirSync(bin, { recursive: true })
+            const dest = output.discardPath(bin, folder + ' - ' + p.basename(src))
+            fs.copyFileSync(src, dest, fs.constants.COPYFILE_EXCL)
           } else await add(src, p.join(folder, String(++i).padStart(4, '0') + '.jpg'))
           progress(++done, total)
         }

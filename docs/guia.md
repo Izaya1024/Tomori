@@ -59,7 +59,7 @@ El resumen indica cuánto ocupan los archivos finales y cuántas imágenes se co
 
 Abre el engranaje junto a «Abrir serie». Solo «Guardar cambios» actualiza los valores predeterminados. Los cambios del editor se limitan a la serie actual. La ventana y el panel lateral pueden recordar su estado de forma independiente.
 
-- General controla la ventana, los avisos y la apertura de la carpeta de salida.
+- Al terminar, pulsa «Abrir carpeta» para ver los archivos o cierra el resumen con la × para seguir editando. Si prefieres que la carpeta se abra siempre, activa «Abrir la carpeta al terminar» en Preferencias → General.
 - Tomos incluye nombres predefinidos y plantillas. Por ejemplo, `{manga} - Tomo {numero:02} [{inicio}-{fin}]` genera «Serie - Tomo 01 [1-10]». Los nombres editados a mano tienen prioridad.
 - Limpieza permite ajustar créditos, duplicados y papelera. Al desactivar la papelera, los descartes quedan fuera de la exportación y sus originales permanecen intactos.
 - Exportación permite elegir formato, calidad JPG, carpetas adicionales y destino. Si ya existe la carpeta, se puede preguntar, crear una copia numerada o reemplazar los archivos de tomo coincidentes con respaldo. Las subcarpetas existentes se conservan y las nuevas se numeran.
@@ -93,7 +93,7 @@ No se exportan capítulos sin asignar. Tomori avisa si hay capítulos pendientes
 
 Las flechas izquierda y derecha conservan o separan el grupo. Haz clic en una miniatura para ampliarla o marca páginas individuales. Ctrl+Z deshace la última decisión. Enter o Listo confirma y Esc cancela. Las decisiones explícitas del análisis automático se guardan como huellas de miniaturas en credits-v1.json dentro de la carpeta de datos local de Tomori. Se aplican a imágenes con la misma huella al abrir otra serie. Las referencias manuales se usan solo en la sesión.
 
-El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Las páginas separadas se copian en Papelera/Créditos durante la exportación. No se modifica la descarga original.
+El detector no lee texto. Puede omitir anuncios únicos y plantillas nuevas. Cada categoría de la papelera reúne las imágenes sin subcarpetas por capítulo. Por ejemplo, `Papelera/Créditos/Capítulo 151 - 001.webp` conserva el formato original. Si un nombre se repite se añade un sufijo como (2). No se modifica la descarga original.
 
 ## Estructura del proyecto
 

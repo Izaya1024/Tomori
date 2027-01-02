@@ -303,7 +303,8 @@ else {
         const settings = store.settings()
         if (settings.notify && Notification.isSupported())
           new Notification({ title: 'Tomori', body: message }).show()
-        if (settings.openOutput && dir && fs.statSync(dir).isDirectory()) return shell.openPath(dir)
+        if (settings.autoOpenOutput && dir && fs.statSync(dir).isDirectory())
+          return shell.openPath(dir)
       })
       ipc.handle('importFolder', async () => {
         const dir = await pick()

@@ -25,30 +25,59 @@ function updateTotals() {
         : I18n.text('Elegir destino al exportar'))
 }
 
+async function closeLastSeries() {
+  try {
+    await api.discard()
+  } catch (error) {
+    return notifyProblem(error.message)
+  }
+  collection.close()
+  jobs.length = 0
+  dragging = false
+  draft = historyStack = reviewed = touched = undefined
+  workingBooks = imports = undefined
+  focused = preferred = series = outputRoot = renderedBook = null
+  active = anchor = 0
+  books = []
+  groups = []
+  skip = new Set()
+  candidates = []
+  plan = { groups: [], trash: new Map() }
+  selected.clear()
+  historyEdits.length = 0
+  previews.clear()
+  observer.disconnect()
+  for (const id of ['intro', 'list', 'editor', 'seriesRows', 'results', 'controls', 'review'])
+    $(id).replaceChildren()
+  for (const id of ['workspace', 'rollback', 'recent']) $(id).hidden = true
+  for (const id of ['check', 'manage', 'detect', 'export']) $(id).disabled = true
+  $('hero').hidden = false
+  applyDefaults(preferences)
+  applyLanguage()
+  $('start').focus()
+}
+
 async function removeJob(j) {
   if (
     !(await ask(
-      I18n.text('¿Quitar ') + j.series.name + I18n.text(' de la sesión?'),
+      I18n.text('Cerrar serie') + ' · ' + j.series.name,
       I18n.text('Se perderá la edición de esta serie. Los originales se conservan.'),
-      I18n.text('Quitar'),
+      I18n.text('Cerrar serie'),
       true,
     ))
   )
     return
+  if (!jobs.includes(j) || analyzing === j) return
+  if (jobs.length === 1) return closeLastSeries()
   jobs.splice(jobs.indexOf(j), 1)
-  if (!jobs.length) {
-    api
-      .discard()
-      .then(() => location.reload())
-      .catch((error) => notifyProblem(error.message))
-    return
-  }
+  if (preferred === j) preferred = null
   if (focused === j) {
     const next = jobs.find((item) => !item.waiting && !item.error)
     if (next) activate(next)
     else {
       focused = series = null
-      $('workspace').hidden = $('hero').hidden = true
+      $('workspace').hidden = $('hero').hidden = $('rollback').hidden = true
+      if (!collection.open) showCollection()
       $('intro').replaceChildren()
       $('export').disabled =
         $('manage').disabled =
@@ -105,7 +134,7 @@ function renderRows() {
               : pending
                 ? pending + I18n.text(' grupos por revisar')
                 : '',
-            ...j.notes,
+            ...j.notes.map((note) => note.text),
           ]
             .filter(Boolean)
             .join(' · '))
@@ -178,7 +207,7 @@ function inspectJob(j) {
     .find((c) => c.pages.every((f) => j.skip.has(f) || trash.has(f)))
   const error = Volumes.validate(j.books) || (empty && I18n.text('Capítulo vacío · ') + empty.n)
 
-  const notes = j.notes.map((text) => ({ text }))
+  const notes = j.notes
   if (!j.analyzed) notes.push({ text: I18n.text('Sin análisis automático') })
   if (j.config.unassigned && Volumes.free(j.series.chapters, j.books).length)
     notes.push({ text: I18n.text('Se omitirán capítulos sin asignar') })

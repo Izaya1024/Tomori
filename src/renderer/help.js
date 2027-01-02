@@ -122,6 +122,7 @@ const shortcuts = [
     'Editor de tomos',
     ['Ctrl + Z', 'Deshacer'],
     ['Ctrl + N', 'Añadir tomo'],
+    ['↑ / ↓', 'Tomo anterior o siguiente'],
     ['F2', 'Renombrar tomo'],
     ['Ctrl + A', 'Seleccionar todos los capítulos del panel'],
     ['Ctrl / Mayús + clic', 'Seleccionar varios o un intervalo'],
@@ -174,6 +175,7 @@ async function renderInfo(name) {
     linkButton(section, 'issues', 'Informar de un problema')
     const changes = sectionDetails(section, 'Historial de cambios')
     for (const [version, description] of [
+      ['1.0.1', 'Numeración automática, limpieza de tomos vacíos y revisión de créditos.'],
       ['1.0.0', 'Identidad visual, almacenamiento portable, respaldos, ayuda e idiomas.'],
       ['0.9.0', 'Revisión y verificación de tomos, cancelación segura e informes opcionales.'],
       ['0.8.0', 'Gestión y exportación de varias series.'],
@@ -250,6 +252,15 @@ window.addEventListener('keydown', (e) => {
   if (e.ctrlKey && key === ',') $('gear').click()
   else if (e.ctrlKey && key === 'b') $('collapse').click()
   else if (!series) return
+  else if (
+    (key === 'arrowup' || key === 'arrowdown') &&
+    !e.ctrlKey &&
+    !e.shiftKey &&
+    !e.metaKey &&
+    !dragging &&
+    !e.target.closest('select,[contenteditable]')
+  )
+    navigateVolume(key === 'arrowup' ? -1 : 1)
   else if (key === 'f2' && active >= 0) actions()
   else if (e.ctrlKey && key === 'n') edit(() => addBook())
   else if ((e.ctrlKey && key === 'a') || key === 'escape') {

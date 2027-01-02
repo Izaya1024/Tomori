@@ -55,7 +55,7 @@ const general = {
   position: 'Recordar posición de la ventana',
   lastFolder: 'Recordar la última carpeta de entrada',
   sidebar: 'Recordar el panel lateral',
-  openOutput: 'Abrir la carpeta al terminar',
+  autoOpenOutput: 'Abrir la carpeta al terminar',
   notify: 'Notificar al terminar la exportación',
   confirmClose: 'Avisar al cerrar con cambios pendientes',
 }
@@ -73,6 +73,7 @@ field('Tomos', 'mode', 'Agrupar por', [
 ])
 field('Tomos', 'size', 'Capítulos por tomo', { type: 'number', min: 1, max: 9999 })
 field('Tomos', 'first', 'Primer tomo', { type: 'number', min: 1, max: 9999 })
+field('Tomos', 'autoNumber', 'Renumerar automáticamente los tomos siguientes')
 field('Tomos', 'template', 'Formato del nombre', [
   ...Preferences.formats.map((pattern) => [pattern, Preferences.title(pattern, 'Manga', 1, [])]),
   ['custom', 'Personalizado'],

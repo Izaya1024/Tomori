@@ -151,7 +151,7 @@
       <button id="prev" aria-label="Anterior">‹</button>
       <strong id="position"></strong>
       <button id="next" aria-label="Siguiente">›</button>
-      <button class="push" id="close">Listo</button>
+      <button class="push" id="close" autofocus>Listo</button>
     </div>
     <h2 id="reason"></h2>
     <p id="hint"></p>
@@ -258,7 +258,10 @@
     </div>
   </dialog>
   <dialog id="exportProgress">
-    <h2 id="operation"></h2>
+    <div class="row">
+      <h2 id="operation"></h2>
+      <button id="closeSummary" class="push" title="Cerrar" aria-label="Cerrar" hidden>×</button>
+    </div>
     <progress id="meter"></progress>
     <p id="estimate"></p>
     <div id="results"></div>

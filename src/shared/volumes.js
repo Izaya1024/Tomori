@@ -13,6 +13,52 @@ const Volumes = {
     return books
   },
 
+  rename(books, index, title, automatic, format) {
+    const book = books[index]
+    const next = books.map((b) => ({ ...b }))
+    const marker = '\u0000'.repeat(4)
+    const [prefix, suffix] = format(book, marker).split(marker)
+    const digits =
+      suffix !== undefined && title.startsWith(prefix) && title.endsWith(suffix)
+        ? title.slice(prefix.length, title.length - suffix.length)
+        : ''
+    const match = /^(?:(?:Tomo|Volumen|Volume)\s+)?(\d+)$/i.exec(title)
+    const number = Number(match?.[1] ?? (/^\d+$/.test(digits) ? digits : NaN))
+    if (book.number && !Number.isNaN(number)) {
+      if (number < 1 || number > 9999)
+        return { error: volumeText('Usa números enteros entre 1 y 9999.') }
+      for (let i = index; i < next.length; i++) {
+        const b = next[i]
+        if (i !== index && (!automatic || !b.number)) continue
+        b.number = number + i - index
+        if (i === index) b.renamed = false
+        if (!b.renamed) b.title = format(b, b.number)
+      }
+    } else Object.assign(next[index], { title, renamed: true })
+    const seen = new Set()
+    for (const b of next) {
+      if (!b.number) continue
+      if (seen.has(b.number)) return { error: volumeText('Nombre repetido: ') + b.title }
+      seen.add(b.number)
+    }
+    return { error: this.validate(next, true), next }
+  },
+
+  finishEdit(before, books, active, automatic) {
+    const target = books[active]
+    const keep = books.filter((b) => b.chapters.length || !before.get(b)?.filled)
+    if (automatic && (keep.length < books.length || keep.length < before.size)) {
+      const numbers = Array.from(before.values(), (v) => v.number)
+      const first = numbers[0]
+      if (first)
+        keep.forEach((b, i) => {
+          if (b.number && numbers[i]) b.number = numbers[i]
+        })
+    }
+    books.splice(0, books.length, ...keep)
+    return target ? Math.max(0, books.indexOf(target)) : -1
+  },
+
   free(all, books) {
     const assigned = new Set(books.flatMap((book) => book.chapters))
     return all.filter((chapter) => !assigned.has(chapter))

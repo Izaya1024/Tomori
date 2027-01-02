@@ -1,6 +1,15 @@
-const I18n = require('../shared/i18n')
 const path = require('node:path')
 const fs = require('node:fs')
+
+function discardPath(dir, name) {
+  const { name: base, ext } = path.parse(name)
+  for (let i = 1; ; i++) {
+    const suffix = i === 1 ? '' : ' (' + i + ')'
+    const stem = base.slice(0, 255 - ext.length - suffix.length).replace(/[\uD800-\uDBFF]$/, '')
+    const file = path.join(dir, stem + suffix + ext)
+    if (!fs.existsSync(file)) return file
+  }
+}
 
 function uniqueDirectory(root, name) {
   for (let n = 1; ; n++) {
@@ -37,11 +46,9 @@ function publish(staging, target, format, session = {}) {
           const from = path.join(source, category)
           const to = path.join(session.bin, category)
           fs.mkdirSync(to, { recursive: true })
-          for (const chapter of fs.readdirSync(from)) {
-            const src = path.join(from, chapter)
-            const dst = path.join(to, chapter)
-            if (fs.existsSync(dst))
-              throw Error(I18n.text('Carpeta de descartes repetida · ') + chapter)
+          for (const file of fs.readdirSync(from)) {
+            const src = path.join(from, file)
+            const dst = discardPath(to, file)
             fs.renameSync(src, dst)
             moved.push({ source: src, dest: dst })
           }
@@ -82,4 +89,4 @@ function publish(staging, target, format, session = {}) {
     throw error
   }
 }
-module.exports = { uniqueDirectory, canReplace, publish }
+module.exports = { discardPath, uniqueDirectory, canReplace, publish }

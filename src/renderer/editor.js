@@ -51,6 +51,21 @@ for (const id of ['mode', 'size', 'first'])
       restoreSettings(previous)
       return say(I18n.text('Usa números enteros entre 1 y 9999.'))
     }
+    if (id === 'first' && series && books.length && books.every((b) => b.number)) {
+      const first = Number($('first').value)
+      const next = books.map((book, index) => ({ ...book, number: first + index }))
+      for (const book of next) localizeBook(book, config, series.name)
+      const error = Volumes.validate(next, true)
+      if (error) {
+        restoreSettings(previous)
+        return say(error)
+      }
+      edit(() => {
+        next.forEach((updated, i) => Object.assign(books[i], updated))
+        previous = [mode(), $('size').value, $('first').value]
+      })
+      return
+    }
     if (
       series &&
       !(await ask(
@@ -78,6 +93,8 @@ function snapshot() {
   historyEdits.push({
     active,
     previous,
+    editorTop: $('editor').scrollTop,
+    listTop: $('list').scrollTop,
     books: books.map((book) => ({ ...book, chapters: [...book.chapters] })),
   })
   if (historyEdits.length > 60) historyEdits.shift()
@@ -85,7 +102,9 @@ function snapshot() {
 function edit(change) {
   snapshot()
   const old = historyEdits.at(-1).books
+  const before = new Map(books.map((b) => [b, { filled: b.chapters.length > 0, number: b.number }]))
   change()
+  active = Volumes.finishEdit(before, books, active, preferences.autoNumber)
   for (const book of books) {
     if (
       book.cover &&
@@ -106,6 +125,8 @@ $('rollback').onclick = () => {
   restoreSettings(last.previous)
   selected.clear()
   draw()
+  $('editor').scrollTop = last.editorTop
+  $('list').scrollTop = last.listTop
 }
 document.addEventListener('keydown', (event) => {
   if (
@@ -121,7 +142,10 @@ document.addEventListener('keydown', (event) => {
 })
 
 function addBook(chapters = [], index = books.length) {
-  let n = Number($('first').value)
+  let n =
+    preferences.autoNumber && books[index - 1]?.number
+      ? books[index - 1].number + 1
+      : Number($('first').value)
   while (
     books.some(
       (b) =>
@@ -131,17 +155,44 @@ function addBook(chapters = [], index = books.length) {
     )
   )
     n++
+  if (preferences.autoNumber && books[index]?.number) {
+    n = books[index].number
+    for (const following of books.slice(index)) if (following.number) following.number++
+  }
   const book = { number: n, title: 'Tomo ' + n, chapters: [], replace: config.replace }
   books.splice(index, 0, book)
   Volumes.move(series.chapters, books, chapters, book)
   active = index
 }
 $('add').onclick = () => edit(() => addBook([...selected]))
+const editorOffsets = new WeakMap()
+let renderedBook
+function showBook(book) {
+  const panel = $('editor')
+  if (renderedBook) editorOffsets.set(renderedBook, panel.scrollTop)
+  renderEditor(book)
+  panel.scrollTop = editorOffsets.get(book) ?? 0
+  renderedBook = book
+}
+
 function choose(index) {
   active = index
   selected.clear()
   anchor = 0
-  draw()
+  const list = $('list')
+  list.querySelector('.chosen')?.classList.remove('chosen')
+  const row = list.children[index < 0 ? books.length : index]
+  row.classList.add('chosen')
+  showBook(books[index] || { title: I18n.text('Sin asignar'), chapters: free() })
+  saveSession()
+  return row
+}
+function navigateVolume(direction) {
+  const next = active < 0 ? (direction < 0 ? books.length - 1 : 0) : active + direction
+  if (!books[next]) return
+  const row = choose(next)
+  row.querySelector('button').focus({ preventScroll: true })
+  row.scrollIntoView({ block: 'nearest' })
 }
 function moveSelectionTo(index) {
   if (!selected.size || index === active) return
@@ -157,6 +208,7 @@ function draw() {
   }
   refreshPlan()
   const available = free()
+  showChapterWarnings(focused, available)
   $('workspace').hidden = $('rollback').hidden = false
   $('rollback').disabled = !historyEdits.length
   if (!books[active] && !available.length) active = 0
@@ -192,7 +244,8 @@ function draw() {
     const image = book.cover || files[0]
     if (image) thumb(row, image)
     const info = button(row, '', null)
-    el(info, 'strong', book.title)
+    const name = el(info, 'strong', book.title)
+    if (index >= 0) enableRename(name)
     const chapters = book.chapters
     if (chapters.length) {
       const numbers = chapters.map((c) => c.n)
@@ -221,7 +274,7 @@ function draw() {
     }
   })
   list.scrollTop = scroll
-  renderEditor(books[active] || entries.at(-1))
+  showBook(books[active] || entries.at(-1))
   updateSummary()
   const empty = books.flatMap((b) => b.chapters).find((c) => c.pages.every(removed))
   const error =
@@ -240,9 +293,10 @@ function renderEditor(book) {
   panel.replaceChildren()
   const title = el(panel, 'div')
   title.className = 'line'
-  el(title, 'h2', book.title)
+  const heading = el(title, 'h2', book.title)
   if (active >= 0) {
-    button(title, '✎', actions).title = I18n.text('Editar nombre y opciones (F2)')
+    enableRename(heading)
+    button(title, '✎', () => actions()).title = I18n.text('Editar nombre y opciones (F2)')
     const cover = el(panel, 'div')
     cover.className = 'cover'
     const file = book.cover || visiblePages(book)[0]
@@ -355,23 +409,33 @@ function renderEditor(book) {
   )
 }
 
-function actions() {
+function enableRename(node) {
+  node.title = I18n.text('Doble clic para renombrar')
+  node.ondblclick = () => actions(true)
+}
+
+function actions(renameOnly = false) {
   const book = books[active]
   const modal = $('actions')
+  modal.querySelector('h2').textContent = I18n.text(renameOnly ? 'Renombrar tomo' : 'Editar tomo')
+  $('commands').hidden = renameOnly
   $('title').value = book.title
   $('nameError').textContent = ''
   $('rename').onsubmit = (e) => {
     e.preventDefault()
     const title = $('title').value.trim()
-    const error = Volumes.validate(
-      books.map((b) => ({ ...b, title: b === book ? title : b.title })),
-      true,
+    if (title === book.title && !book.renamed) return modal.close()
+    const { error, next } = Volumes.rename(books, active, title, preferences.autoNumber, (b, n) =>
+      Preferences.title(outputPattern(config.pattern), series.name, n, b.chapters),
     )
     if (error) return ($('nameError').textContent = error)
     modal.close()
     edit(() => {
-      book.title = title
-      book.renamed = true
+      next.forEach((updated, i) => Object.assign(books[i], updated))
+      if (active === 0 && books[0].number && !books[0].renamed) {
+        $('first').value = books[0].number
+        previous = [mode(), $('size').value, $('first').value]
+      }
     })
   }
   const commands = $('commands')

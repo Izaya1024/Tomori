@@ -38,8 +38,9 @@ function openReview() {
     groups.findIndex((g) => g.pending),
   )
   $('error').textContent = ''
-  dialog.showModal()
   renderGroup()
+  dialog.showModal()
+  $('close').focus({ preventScroll: true })
 }
 
 async function enlarge(file) {
@@ -104,12 +105,17 @@ function decide(items, separate, advance) {
     else draft.delete(file)
   }
   if (groups[current].items.every((item) => touched.has(item.file))) reviewed.add(current)
-  if (
-    advance &&
-    current + 1 < groups.length &&
-    (!groups[current].pending || groups[current + 1].pending)
-  )
-    current++
+  if (advance) {
+    if (groups[current].pending) {
+      const remaining = groups
+        .map((g, i) => (g.pending && !reviewed.has(i) ? i : -1))
+        .filter((i) => i >= 0)
+      const next = remaining.find((i) => i > current) ?? remaining[0] ?? -1
+      if (next < 0) return saveReview()
+      current = next
+    } else if (current === groups.length - 1) return saveReview()
+    else current++
+  }
   const scroll = $('review').scrollTop
   renderGroup()
   if (!advance) $('review').scrollTop = scroll

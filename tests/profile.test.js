@@ -117,3 +117,10 @@ test('Una escritura fallida revierte todos los datos del destino', (t) => {
   stub.mock.restore()
   assert.deepEqual(storage(local.dir).snapshot(), old)
 })
+
+test('La carpeta de salida solo se abre automáticamente si se activa la opción', () => {
+  const { validate } = require('../src/shared/preferences')
+  assert.equal(validate({}).autoOpenOutput, false)
+  assert.equal(validate({ openOutput: true }).autoOpenOutput, false)
+  assert.equal(validate({ autoOpenOutput: true }).autoOpenOutput, true)
+})
